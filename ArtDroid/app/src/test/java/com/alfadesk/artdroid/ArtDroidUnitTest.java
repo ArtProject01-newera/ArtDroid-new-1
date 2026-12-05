@@ -83,6 +83,9 @@ public class ArtDroidUnitTest {
 
         AppEntry ext = new AppEntry("Sample", "com.example.app", "com.example.app.MainActivity");
         assertEquals("com.example.app/com.example.app.MainActivity", ext.getUniqueKey());
+        assertEquals("Sample", ext.originalLabel);
+        ext.label = "Custom Sample";
+        assertEquals("Sample", ext.originalLabel);
     }
 
     @Test

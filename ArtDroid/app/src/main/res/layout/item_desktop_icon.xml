@@ -17,6 +17,7 @@
             android:id="@+id/ivDesktopIcon"
             android:layout_width="@dimen/desktop_icon_size_medium"
             android:layout_height="@dimen/desktop_icon_size_medium"
+            android:adjustViewBounds="true"
             android:scaleType="fitCenter"
             android:contentDescription="Shortcut Icon" />
 
@@ -37,7 +38,7 @@
         android:id="@+id/tvDesktopLabel"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
+        android:layout_marginTop="6dp"
         android:ellipsize="end"
         android:gravity="center"
         android:maxLines="2"

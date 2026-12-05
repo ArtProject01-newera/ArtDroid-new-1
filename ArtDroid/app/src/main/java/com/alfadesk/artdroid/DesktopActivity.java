@@ -13,11 +13,13 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
+import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.FrameLayout;
@@ -106,6 +108,23 @@ public class DesktopActivity extends AppCompatActivity implements
         @Override
         public void onReceive(Context context, Intent intent) {
             if (taskbarManager != null) taskbarManager.updateSystemTray();
+        }
+    };
+
+    private final BroadcastReceiver packageReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            if (intent == null || appManager == null) return;
+            Uri data = intent.getData();
+            String pkg = data != null ? data.getSchemeSpecificPart() : null;
+            if (pkg != null && !pkg.isEmpty()) {
+                appManager.invalidatePackage(pkg);
+            }
+            appManager.loadInstalledAppsAsync(apps -> {
+                if (startMenuManager != null) startMenuManager.refresh();
+                if (taskbarManager != null) taskbarManager.refreshTaskbarApps();
+                renderDesktopItems();
+            });
         }
     };
 
@@ -249,6 +268,7 @@ public class DesktopActivity extends AppCompatActivity implements
         appManager.loadInstalledAppsAsync(apps -> {
             startMenuManager.refresh();
             taskbarManager.refreshTaskbarApps();
+            renderDesktopItems();
         });
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
@@ -285,6 +305,14 @@ public class DesktopActivity extends AppCompatActivity implements
         filter.addAction(Intent.ACTION_BATTERY_CHANGED);
         filter.addAction("android.net.conn.CONNECTIVITY_CHANGE");
         registerReceiver(systemReceiver, filter);
+
+        IntentFilter pkgFilter = new IntentFilter();
+        pkgFilter.addAction(Intent.ACTION_PACKAGE_ADDED);
+        pkgFilter.addAction(Intent.ACTION_PACKAGE_REMOVED);
+        pkgFilter.addAction(Intent.ACTION_PACKAGE_CHANGED);
+        pkgFilter.addAction(Intent.ACTION_PACKAGE_REPLACED);
+        pkgFilter.addDataScheme("package");
+        registerReceiver(packageReceiver, pkgFilter);
     }
 
     @Override
@@ -295,6 +323,10 @@ public class DesktopActivity extends AppCompatActivity implements
         ArtNotificationListenerService.removeListener(this);
         try {
             unregisterReceiver(systemReceiver);
+        } catch (Exception ignored) {
+        }
+        try {
+            unregisterReceiver(packageReceiver);
         } catch (Exception ignored) {
         }
         config.saveDesktopItems(desktopItems);
@@ -658,7 +690,12 @@ public class DesktopActivity extends AppCompatActivity implements
             ivLp.height = iconPx;
             iv.setLayoutParams(ivLp);
 
-            tvLabel.setText(item.title);
+            if ((item.title == null || item.title.trim().isEmpty()) && DesktopItem.TYPE_APP.equals(item.type)) {
+                AppEntry found = appManager.findByKey(item.packageName + "/" + item.activityName);
+                tvLabel.setText(found != null ? found.label : item.packageName);
+            } else {
+                tvLabel.setText(item.title);
+            }
             tvLabel.setTextSize(labelSp);
             bindDesktopItemIcon(iv, tvBadge, item);
 
@@ -731,9 +768,16 @@ public class DesktopActivity extends AppCompatActivity implements
     }
 
     private void bindDesktopItemIcon(ImageView iv, TextView tvBadge, DesktopItem item) {
-        tvBadge.setVisibility(View.GONE);
+        if (iv == null || item == null) return;
+        iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        iv.setAdjustViewBounds(true);
+        iv.setTag(R.id.art_icon_tag, null);
+
+        if (tvBadge != null) {
+            tvBadge.setVisibility(View.GONE);
+        }
         if (item.customIconUri != null && !item.customIconUri.isEmpty()) {
-            Bitmap bmp = IconCache.loadBitmapFromUri(this, item.customIconUri, 128);
+            Bitmap bmp = IconCache.loadBitmapFromUri(this, item.customIconUri, 256);
             if (bmp != null) {
                 iv.setImageBitmap(bmp);
                 return;
@@ -746,12 +790,17 @@ public class DesktopActivity extends AppCompatActivity implements
         } else if (DesktopItem.TYPE_BUILTIN.equals(item.type)) {
             iv.setImageResource(appManager.getBuiltinIconRes(item.builtinKey));
         } else {
-            AppEntry app = new AppEntry(item.title, item.packageName, item.activityName);
+            AppEntry app = appManager.findByKey(item.packageName + "/" + item.activityName);
+            if (app == null) {
+                app = new AppEntry(item.title, item.packageName, item.activityName);
+            }
             appManager.bindAppIcon(iv, app);
-            int count = ArtNotificationListenerService.getBadgeCount(item.packageName);
-            if (count > 0) {
-                tvBadge.setVisibility(View.VISIBLE);
-                tvBadge.setText(String.valueOf(count));
+            if (tvBadge != null) {
+                int count = ArtNotificationListenerService.getBadgeCount(item.packageName);
+                if (count > 0) {
+                    tvBadge.setVisibility(View.VISIBLE);
+                    tvBadge.setText(String.valueOf(count));
+                }
             }
         }
     }
@@ -828,10 +877,26 @@ public class DesktopActivity extends AppCompatActivity implements
             listLayout.addView(tv);
         } else {
             for (DesktopItem child : folder.children) {
-                TextView row = new TextView(this);
-                row.setText(child.title);
-                row.setTextSize(15f);
-                row.setPadding(16, 20, 16, 20);
+                LinearLayout row = new LinearLayout(this);
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                row.setGravity(Gravity.CENTER_VERTICAL);
+                row.setPadding(12, 14, 12, 14);
+
+                ImageView ivChild = new ImageView(this);
+                LinearLayout.LayoutParams ivLp = new LinearLayout.LayoutParams(dp(30), dp(30));
+                ivLp.setMarginEnd(dp(12));
+                ivChild.setLayoutParams(ivLp);
+                ivChild.setScaleType(ImageView.ScaleType.FIT_CENTER);
+                ivChild.setAdjustViewBounds(true);
+                bindDesktopItemIcon(ivChild, null, child);
+                row.addView(ivChild);
+
+                TextView tvTitle = new TextView(this);
+                tvTitle.setText(child.title);
+                tvTitle.setTextSize(15f);
+                tvTitle.setTextColor(getResources().getColor(R.color.art_text_primary));
+                row.addView(tvTitle);
+
                 row.setOnClickListener(v -> openDesktopItem(child));
                 listLayout.addView(row);
             }
@@ -847,11 +912,49 @@ public class DesktopActivity extends AppCompatActivity implements
 
     private void showPickAppIntoFolderDialog(DesktopItem folder) {
         List<AppEntry> apps = appManager.getCachedApps();
-        String[] labels = new String[apps.size()];
-        for (int i = 0; i < apps.size(); i++) labels[i] = apps.get(i).label;
+        ArrayAdapter<AppEntry> pickerAdapter = new ArrayAdapter<AppEntry>(this, android.R.layout.simple_list_item_1, apps) {
+            @NonNull
+            @Override
+            public View getView(int position, View convertView, @NonNull ViewGroup parent) {
+                LinearLayout row;
+                ImageView iv;
+                TextView tv;
+                if (convertView instanceof LinearLayout && convertView.getTag() instanceof TextView) {
+                    row = (LinearLayout) convertView;
+                    iv = (ImageView) row.getChildAt(0);
+                    tv = (TextView) row.getTag();
+                } else {
+                    row = new LinearLayout(getContext());
+                    row.setOrientation(LinearLayout.HORIZONTAL);
+                    row.setGravity(Gravity.CENTER_VERTICAL);
+                    row.setPadding(dp(18), dp(10), dp(18), dp(10));
+
+                    iv = new ImageView(getContext());
+                    LinearLayout.LayoutParams ivLp = new LinearLayout.LayoutParams(dp(32), dp(32));
+                    ivLp.setMarginEnd(dp(14));
+                    iv.setLayoutParams(ivLp);
+                    iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+                    iv.setAdjustViewBounds(true);
+                    row.addView(iv);
+
+                    tv = new TextView(getContext());
+                    tv.setTextSize(15f);
+                    tv.setTextColor(getResources().getColor(R.color.art_text_primary));
+                    row.addView(tv);
+                    row.setTag(tv);
+                }
+                AppEntry item = getItem(position);
+                if (item != null) {
+                    tv.setText(item.label);
+                    appManager.bindAppIcon(iv, item);
+                }
+                return row;
+            }
+        };
+
         new AlertDialog.Builder(this)
                 .setTitle("Add App to " + folder.title)
-                .setItems(labels, (d, which) -> {
+                .setAdapter(pickerAdapter, (d, which) -> {
                     AppEntry picked = apps.get(which);
                     DesktopItem child = picked.isBuiltin
                             ? DesktopItem.createBuiltin(picked.label, picked.builtinKey, 0, 0, folder.workspaceIndex)
@@ -1146,7 +1249,21 @@ public class DesktopActivity extends AppCompatActivity implements
         for (WindowInfo w : wins) {
             LinearLayout row = new LinearLayout(this);
             row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
             row.setPadding(12, 12, 12, 12);
+
+            ImageView ivWin = new ImageView(this);
+            LinearLayout.LayoutParams ivLp = new LinearLayout.LayoutParams(dp(24), dp(24));
+            ivLp.setMarginEnd(dp(10));
+            ivWin.setLayoutParams(ivLp);
+            ivWin.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            ivWin.setAdjustViewBounds(true);
+            if (w.appKey != null && !w.appKey.isEmpty()) {
+                appManager.bindIconByKey(ivWin, w.appKey);
+            } else {
+                ivWin.setImageResource(w.iconResId);
+            }
+            row.addView(ivWin);
 
             TextView tv = new TextView(this);
             String state = w.isMinimized ? " [Minimized]" : (w == windowManager.getActiveWindow() ? " [Active]" : "");
@@ -1323,20 +1440,41 @@ public class DesktopActivity extends AppCompatActivity implements
         altTabList.removeAllViews();
         for (int i = 0; i < wins.size(); i++) {
             WindowInfo w = wins.get(i);
-            Button b = new Button(this);
-            b.setText(w.title);
-            b.setAllCaps(false);
-            b.setBackgroundResource(i == altTabIndex ? R.drawable.bg_button_primary : R.drawable.bg_button_subtle);
-            b.setTextColor(i == altTabIndex ? 0xFFFFFFFF : getResources().getColor(R.color.art_text_primary));
+            boolean activeItem = (i == altTabIndex);
+            LinearLayout itemRow = new LinearLayout(this);
+            itemRow.setOrientation(LinearLayout.HORIZONTAL);
+            itemRow.setGravity(Gravity.CENTER_VERTICAL);
+            itemRow.setPadding(dp(12), 0, dp(12), 0);
+            itemRow.setBackgroundResource(activeItem ? R.drawable.bg_button_primary : R.drawable.bg_button_subtle);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, dp(44));
             lp.setMarginEnd(dp(8));
-            b.setLayoutParams(lp);
-            b.setOnClickListener(v -> {
+            itemRow.setLayoutParams(lp);
+
+            ImageView ivWin = new ImageView(this);
+            LinearLayout.LayoutParams ivLp = new LinearLayout.LayoutParams(dp(22), dp(22));
+            ivLp.setMarginEnd(dp(8));
+            ivWin.setLayoutParams(ivLp);
+            ivWin.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            ivWin.setAdjustViewBounds(true);
+            if (w.appKey != null && !w.appKey.isEmpty()) {
+                appManager.bindIconByKey(ivWin, w.appKey);
+            } else {
+                ivWin.setImageResource(w.iconResId);
+            }
+            itemRow.addView(ivWin);
+
+            TextView tvWin = new TextView(this);
+            tvWin.setText(w.title);
+            tvWin.setTextSize(13f);
+            tvWin.setTextColor(activeItem ? 0xFFFFFFFF : getResources().getColor(R.color.art_text_primary));
+            itemRow.addView(tvWin);
+
+            itemRow.setOnClickListener(v -> {
                 windowManager.focusWindow(w);
                 altTabOverlay.setVisibility(View.GONE);
             });
-            altTabList.addView(b);
+            altTabList.addView(itemRow);
         }
         altTabOverlay.setVisibility(View.VISIBLE);
     }

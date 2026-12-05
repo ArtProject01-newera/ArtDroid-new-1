@@ -3,6 +3,9 @@ package com.alfadesk.artdroid.apps;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
+import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
@@ -32,6 +35,7 @@ import com.alfadesk.artdroid.FileManager;
 import com.alfadesk.artdroid.R;
 import com.alfadesk.artdroid.utils.ClipboardHelper;
 import com.alfadesk.artdroid.utils.ConfigManager;
+import com.alfadesk.artdroid.utils.IconCache;
 
 import java.io.File;
 import java.text.SimpleDateFormat;
@@ -39,6 +43,8 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -67,7 +73,7 @@ public class FileManagerView {
 
         final Runnable[] refreshHolder = new Runnable[1];
         final List<FileManager.FileNode> items = new ArrayList<>();
-        final FileAdapter adapter = new FileAdapter(items, node -> {
+        final FileAdapter adapter = new FileAdapter(context, exec, main, items, node -> {
             if (node.isDirectory) {
                 if (node.safDoc != null) {
                     currentSafDoc[0] = node.safDoc;
@@ -362,6 +368,11 @@ public class FileManagerView {
     }
 
     private static class FileAdapter extends RecyclerView.Adapter<FileAdapter.VH> {
+        private final Context appContext;
+        private final ExecutorService exec;
+        private final Handler mainHandler;
+        private final IconCache iconCache;
+        private final Map<String, String> apkLabelCache = new ConcurrentHashMap<>();
         private final List<FileManager.FileNode> data;
         private final NodeClickListener clickListener;
         private NodeLongClickListener longClickListener;
@@ -370,7 +381,12 @@ public class FileManagerView {
         private DocumentFile[] currentSafDoc;
         private boolean[] isApkMode;
 
-        FileAdapter(List<FileManager.FileNode> data, NodeClickListener clickListener) {
+        FileAdapter(Context context, ExecutorService exec, Handler mainHandler,
+                    List<FileManager.FileNode> data, NodeClickListener clickListener) {
+            this.appContext = context.getApplicationContext();
+            this.exec = exec;
+            this.mainHandler = mainHandler;
+            this.iconCache = IconCache.getInstance(this.appContext);
             this.data = data;
             this.clickListener = clickListener;
         }
@@ -393,18 +409,33 @@ public class FileManagerView {
             FileManager.FileNode node = data.get(pos);
             h.tvName.setText(node.name);
             String dateStr = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(new Date(node.lastModified));
-            h.tvMeta.setText(node.isDirectory ? ("Folder · " + dateStr) : (FileManager.formatSize(node.size) + " · " + dateStr));
+            String metaText = node.isDirectory ? ("Folder · " + dateStr) : (FileManager.formatSize(node.size) + " · " + dateStr);
+            h.tvMeta.setText(metaText);
+
+            h.ivIcon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            h.ivIcon.setAdjustViewBounds(true);
+            h.ivIcon.setTag(R.id.art_icon_tag, null);
+            h.tvMeta.setTag(R.id.art_icon_tag, null);
 
             if (node.isDirectory) {
                 h.ivIcon.setImageResource(R.drawable.ic_folder);
             } else {
                 String lower = node.name.toLowerCase(Locale.US);
-                if (lower.endsWith(".apk")) h.ivIcon.setImageResource(R.drawable.ic_apk);
-                else if (lower.endsWith(".pdf")) h.ivIcon.setImageResource(R.drawable.ic_pdf);
-                else if (lower.endsWith(".jpg") || lower.endsWith(".png") || lower.endsWith(".webp")) h.ivIcon.setImageResource(R.drawable.ic_photos);
-                else if (lower.endsWith(".mp3") || lower.endsWith(".wav") || lower.endsWith(".m4a")) h.ivIcon.setImageResource(R.drawable.ic_music);
-                else if (lower.endsWith(".mp4") || lower.endsWith(".mkv")) h.ivIcon.setImageResource(R.drawable.ic_video);
-                else h.ivIcon.setImageResource(R.drawable.ic_text_editor);
+                if (lower.endsWith(".apk") && node.localFile != null) {
+                    bindApkNode(h, node.localFile.getAbsolutePath(), metaText);
+                } else if (lower.endsWith(".apk")) {
+                    h.ivIcon.setImageResource(R.drawable.ic_apk);
+                } else if (lower.endsWith(".pdf")) {
+                    h.ivIcon.setImageResource(R.drawable.ic_pdf);
+                } else if (lower.endsWith(".jpg") || lower.endsWith(".jpeg") || lower.endsWith(".png") || lower.endsWith(".webp")) {
+                    h.ivIcon.setImageResource(R.drawable.ic_photos);
+                } else if (lower.endsWith(".mp3") || lower.endsWith(".wav") || lower.endsWith(".m4a") || lower.endsWith(".ogg")) {
+                    h.ivIcon.setImageResource(R.drawable.ic_music);
+                } else if (lower.endsWith(".mp4") || lower.endsWith(".mkv") || lower.endsWith(".webm")) {
+                    h.ivIcon.setImageResource(R.drawable.ic_video);
+                } else {
+                    h.ivIcon.setImageResource(R.drawable.ic_text_editor);
+                }
             }
 
             h.itemView.setOnClickListener(v -> {
@@ -426,6 +457,59 @@ public class FileManagerView {
             h.itemView.setOnLongClickListener(v -> {
                 if (longClickListener != null) longClickListener.onNodeLongClick(v, node);
                 return true;
+            });
+        }
+
+        private void bindApkNode(@NonNull VH h, String apkPath, String metaText) {
+            String tagKey = "apk:" + apkPath;
+            h.ivIcon.setTag(R.id.art_icon_tag, tagKey);
+            h.tvMeta.setTag(R.id.art_icon_tag, tagKey);
+
+            Drawable cached = iconCache.getDrawable(appContext, tagKey);
+            if (cached != null) {
+                h.ivIcon.setImageDrawable(cached);
+                String cachedAppLabel = apkLabelCache.get(apkPath);
+                if (cachedAppLabel != null && !cachedAppLabel.isEmpty()) {
+                    h.tvMeta.setText(cachedAppLabel + " · " + metaText);
+                }
+                return;
+            }
+
+            h.ivIcon.setImageResource(R.drawable.ic_apk);
+            exec.execute(() -> {
+                try {
+                    PackageManager pm = appContext.getPackageManager();
+                    PackageInfo pkgInfo = pm.getPackageArchiveInfo(apkPath, 0);
+                    if (pkgInfo != null && pkgInfo.applicationInfo != null) {
+                        pkgInfo.applicationInfo.sourceDir = apkPath;
+                        pkgInfo.applicationInfo.publicSourceDir = apkPath;
+                        Drawable apkIcon = pm.getApplicationIcon(pkgInfo.applicationInfo);
+                        CharSequence lbl = pm.getApplicationLabel(pkgInfo.applicationInfo);
+                        String appLabel = lbl != null ? lbl.toString().trim() : "";
+
+                        if (apkIcon != null) {
+                            iconCache.putDrawable(tagKey, apkIcon);
+                        }
+                        if (!appLabel.isEmpty()) {
+                            apkLabelCache.put(apkPath, appLabel);
+                        }
+
+                        mainHandler.post(() -> {
+                            if (tagKey.equals(h.ivIcon.getTag(R.id.art_icon_tag))) {
+                                Drawable fresh = iconCache.getDrawable(appContext, tagKey);
+                                if (fresh != null) {
+                                    h.ivIcon.setImageDrawable(fresh);
+                                } else if (apkIcon != null) {
+                                    h.ivIcon.setImageDrawable(apkIcon);
+                                }
+                            }
+                            if (!appLabel.isEmpty() && tagKey.equals(h.tvMeta.getTag(R.id.art_icon_tag))) {
+                                h.tvMeta.setText(appLabel + " · " + metaText);
+                            }
+                        });
+                    }
+                } catch (Exception ignored) {
+                }
             });
         }
 

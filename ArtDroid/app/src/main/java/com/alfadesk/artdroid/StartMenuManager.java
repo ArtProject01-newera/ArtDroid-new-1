@@ -30,6 +30,7 @@ import com.alfadesk.artdroid.utils.SystemTrayHelper;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class StartMenuManager {
     public interface StartMenuCallback {
@@ -257,6 +258,9 @@ public class StartMenuManager {
                 case 8:
                     config.setCustomIconUri(app.getUniqueKey(), "");
                     config.setCustomAppLabel(app.getUniqueKey(), "");
+                    if (app.originalLabel != null && !app.originalLabel.isEmpty()) {
+                        app.label = app.originalLabel;
+                    }
                     refresh();
                     callback.onAppCustomizationChanged();
                     Toast.makeText(context, "Shortcut restored to default", Toast.LENGTH_SHORT).show();
@@ -304,6 +308,8 @@ public class StartMenuManager {
         public void onBindViewHolder(@NonNull VH h, int pos) {
             AppEntry app = items.get(pos);
             h.tvLabel.setText(app.label);
+            h.ivIcon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            h.ivIcon.setAdjustViewBounds(true);
             appManager.bindAppIcon(h.ivIcon, app);
             if (app.notificationCount > 0) {
                 h.tvBadge.setVisibility(View.VISIBLE);
@@ -372,6 +378,11 @@ public class StartMenuManager {
             RecommendedRow row = rows.get(pos);
             h.tvName.setText(row.title);
             h.tvMeta.setText(row.subtitle);
+            h.ivIcon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            h.ivIcon.setAdjustViewBounds(true);
+            h.ivIcon.setTag(R.id.art_icon_tag, null);
+            h.tvMeta.setTag(R.id.art_icon_tag, null);
+
             if (row.app != null) {
                 appManager.bindAppIcon(h.ivIcon, row.app);
                 h.itemView.setOnClickListener(v -> {
@@ -379,7 +390,20 @@ public class StartMenuManager {
                     callback.onCloseStartMenu();
                 });
             } else {
-                h.ivIcon.setImageResource(R.drawable.ic_text_editor);
+                String lower = row.filePath != null ? row.filePath.toLowerCase(Locale.US) : "";
+                if (lower.endsWith(".apk")) {
+                    appManager.bindApkFileIcon(h.ivIcon, h.tvMeta, row.filePath, "APK · " + row.filePath);
+                } else if (lower.endsWith(".pdf")) {
+                    h.ivIcon.setImageResource(R.drawable.ic_pdf);
+                } else if (lower.endsWith(".jpg") || lower.endsWith(".jpeg") || lower.endsWith(".png") || lower.endsWith(".webp")) {
+                    h.ivIcon.setImageResource(R.drawable.ic_photos);
+                } else if (lower.endsWith(".mp3") || lower.endsWith(".wav") || lower.endsWith(".m4a") || lower.endsWith(".ogg")) {
+                    h.ivIcon.setImageResource(R.drawable.ic_music);
+                } else if (lower.endsWith(".mp4") || lower.endsWith(".mkv") || lower.endsWith(".webm")) {
+                    h.ivIcon.setImageResource(R.drawable.ic_video);
+                } else {
+                    h.ivIcon.setImageResource(R.drawable.ic_text_editor);
+                }
                 h.itemView.setOnClickListener(v -> {
                     callback.onOpenRecentFile(row.filePath);
                     callback.onCloseStartMenu();

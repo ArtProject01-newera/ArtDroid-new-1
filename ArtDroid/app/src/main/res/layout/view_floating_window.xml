@@ -19,6 +19,8 @@
             android:id="@+id/ivWindowIcon"
             android:layout_width="18dp"
             android:layout_height="18dp"
+            android:adjustViewBounds="true"
+            android:scaleType="fitCenter"
             android:src="@drawable/ic_file_manager"
             android:contentDescription="Window Icon" />
 

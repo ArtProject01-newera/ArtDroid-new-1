@@ -10,9 +10,130 @@
         android:id="@+id/ivWallpaper"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:contentDescription="Desktop Wallpaper"
         android:scaleType="centerCrop"
-        android:src="@drawable/bg_wallpaper_bloom"
-        android:contentDescription="Desktop Wallpaper" />
+        android:src="@drawable/bg_wallpaper_bloom" />
+
+    <!-- Top Thin Status Bar -->
+    <LinearLayout
+        android:id="@+id/topStatusBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_alignParentTop="true"
+        android:background="@drawable/bg_status_bar"
+        android:elevation="8dp"
+        android:gravity="center_vertical"
+        android:minHeight="@dimen/status_bar_height"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/space_md"
+        android:paddingVertical="@dimen/space_xs">
+
+        <!-- Left: Workspace Pill & Notifications Indicator -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tvTopWorkspace"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="?attr/selectableItemBackground"
+                android:paddingHorizontal="6dp"
+                android:paddingVertical="2dp"
+                android:text="D1"
+                android:textColor="#FFFFFF"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:id="@+id/btnTopNotifChip"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_sm"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="6dp"
+                android:paddingVertical="2dp">
+
+                <ImageView
+                    android:layout_width="13dp"
+                    android:layout_height="13dp"
+                    android:contentDescription="Notifications"
+                    android:src="@drawable/ic_bell"
+                    android:tint="#FFFFFF" />
+
+                <TextView
+                    android:id="@+id/tvTopNotifCount"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:text="0"
+                    android:textColor="#E2E8F0"
+                    android:textSize="11sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Center: Clock & Date -->
+        <TextView
+            android:id="@+id/tvTopStatusClock"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/space_sm"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:gravity="center"
+            android:singleLine="true"
+            android:text="12:00 · Sat, Dec 5"
+            android:textColor="#FFFFFF"
+            android:textSize="11.5sp"
+            android:textStyle="bold" />
+
+        <!-- Right: Wi-Fi & Battery -->
+        <LinearLayout
+            android:id="@+id/btnTopSystemStatus"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="4dp"
+            android:paddingVertical="2dp">
+
+            <ImageView
+                android:id="@+id/ivTopWifi"
+                android:layout_width="14dp"
+                android:layout_height="14dp"
+                android:contentDescription="Wi-Fi"
+                android:src="@drawable/ic_wifi"
+                android:tint="#FFFFFF" />
+
+            <ImageView
+                android:id="@+id/ivTopBattery"
+                android:layout_width="14dp"
+                android:layout_height="14dp"
+                android:layout_marginStart="8dp"
+                android:contentDescription="Battery"
+                android:src="@drawable/ic_battery"
+                android:tint="#FFFFFF" />
+
+            <TextView
+                android:id="@+id/tvTopBattery"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="3dp"
+                android:text="100%"
+                android:textColor="#FFFFFF"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
 
     <!-- Desktop Icons & Widgets Workspace -->
     <FrameLayout
@@ -20,14 +141,17 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_above="@+id/taskbarContainer"
-        android:padding="12dp" />
+        android:layout_below="@+id/topStatusBar"
+        android:clipToPadding="true"
+        android:padding="@dimen/space_md" />
 
     <!-- Multi-Window Floating Apps Layer -->
     <FrameLayout
         android:id="@+id/windowContainerLayer"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_above="@+id/taskbarContainer" />
+        android:layout_above="@+id/taskbarContainer"
+        android:layout_below="@+id/topStatusBar" />
 
     <!-- Snap Preview Ghost Highlight -->
     <View
@@ -35,22 +159,31 @@
         android:layout_width="0dp"
         android:layout_height="match_parent"
         android:layout_above="@+id/taskbarContainer"
+        android:layout_below="@+id/topStatusBar"
         android:background="#3360CDFF"
         android:visibility="gone" />
 
     <!-- Virtual Desktops Switcher Bar -->
-    <LinearLayout
-        android:id="@+id/workspaceBar"
+    <HorizontalScrollView
+        android:id="@+id/workspaceBarScroll"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_above="@+id/taskbarContainer"
         android:layout_centerHorizontal="true"
-        android:layout_marginBottom="12dp"
-        android:background="@drawable/bg_panel_acrylic"
-        android:elevation="12dp"
-        android:orientation="horizontal"
-        android:padding="8dp"
-        android:visibility="gone" />
+        android:layout_marginHorizontal="@dimen/space_md"
+        android:layout_marginBottom="10dp"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:id="@+id/workspaceBar"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_panel_acrylic"
+            android:elevation="14dp"
+            android:orientation="horizontal"
+            android:padding="@dimen/space_sm"
+            android:visibility="gone" />
+    </HorizontalScrollView>
 
     <!-- Alt+Tab Window Switcher Overlay -->
     <LinearLayout
@@ -58,36 +191,44 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_centerInParent="true"
+        android:layout_marginHorizontal="@dimen/space_lg"
         android:background="@drawable/bg_panel_acrylic"
         android:elevation="18dp"
         android:orientation="vertical"
-        android:padding="16dp"
+        android:padding="@dimen/space_lg"
         android:visibility="gone">
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/space_sm"
             android:text="Active Windows"
             android:textColor="@color/art_text_primary"
             android:textSize="14sp"
-            android:textStyle="bold"
-            android:layout_marginBottom="8dp" />
+            android:textStyle="bold" />
 
-        <LinearLayout
-            android:id="@+id/altTabList"
+        <HorizontalScrollView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:orientation="horizontal" />
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:id="@+id/altTabList"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal" />
+        </HorizontalScrollView>
     </LinearLayout>
 
     <!-- Start Menu Overlay -->
     <include
         android:id="@+id/startMenuPanel"
         layout="@layout/panel_start_menu"
-        android:layout_width="460dp"
+        android:layout_width="440dp"
         android:layout_height="520dp"
         android:layout_above="@+id/taskbarContainer"
         android:layout_centerHorizontal="true"
+        android:layout_marginHorizontal="@dimen/space_md"
         android:layout_marginBottom="10dp"
         android:visibility="gone" />
 
@@ -99,7 +240,7 @@
         android:layout_height="wrap_content"
         android:layout_above="@+id/taskbarContainer"
         android:layout_alignParentEnd="true"
-        android:layout_marginEnd="12dp"
+        android:layout_marginHorizontal="@dimen/space_md"
         android:layout_marginBottom="10dp"
         android:visibility="gone" />
 
@@ -111,7 +252,7 @@
         android:layout_height="440dp"
         android:layout_above="@+id/taskbarContainer"
         android:layout_alignParentEnd="true"
-        android:layout_marginEnd="12dp"
+        android:layout_marginHorizontal="@dimen/space_md"
         android:layout_marginBottom="10dp"
         android:visibility="gone" />
 
@@ -120,7 +261,7 @@
         android:id="@+id/taskbarContainer"
         layout="@layout/panel_taskbar"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/taskbar_height"
+        android:layout_height="wrap_content"
         android:layout_alignParentBottom="true" />
 
 </RelativeLayout>

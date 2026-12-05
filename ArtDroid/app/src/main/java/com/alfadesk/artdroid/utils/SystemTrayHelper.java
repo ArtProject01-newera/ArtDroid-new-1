@@ -192,6 +192,16 @@ public class SystemTrayHelper {
         return String.format(Locale.US, "RAM: %d / %d MB", usedMb, totalMb);
     }
 
+    public static int getRamUsagePercent(Context context) {
+        ActivityManager am = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
+        if (am == null) return 0;
+        ActivityManager.MemoryInfo mi = new ActivityManager.MemoryInfo();
+        am.getMemoryInfo(mi);
+        if (mi.totalMem <= 0) return 0;
+        long used = Math.max(0, mi.totalMem - mi.availMem);
+        return (int) Math.max(0, Math.min(100, (used * 100L) / mi.totalMem));
+    }
+
     public static String getStorageSummary() {
         try {
             StatFs stat = new StatFs(Environment.getDataDirectory().getPath());

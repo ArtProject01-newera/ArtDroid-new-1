@@ -29,11 +29,40 @@ public class DesktopItem {
     public boolean openFloating = true;
     public int gridCol;
     public int gridRow;
+    public int spanCols = 0;
+    public int spanRows = 0;
     public int workspaceIndex;
     public List<DesktopItem> children = new ArrayList<>();
 
     public DesktopItem() {
         this.id = UUID.randomUUID().toString();
+    }
+
+    public boolean isWidget() {
+        return TYPE_WIDGET_SYSTEM.equals(type)
+                || TYPE_WIDGET_NOTE.equals(type)
+                || TYPE_WIDGET_TOOLS.equals(type);
+    }
+
+    public int getEffectiveColSpan(int maxGridCols) {
+        int safeCols = Math.max(1, maxGridCols);
+        if (!isWidget()) return 1;
+        int target = spanCols > 0 ? spanCols : 3;
+        return Math.max(Math.min(2, safeCols), Math.min(safeCols, target));
+    }
+
+    public int getEffectiveRowSpan(int maxGridRows) {
+        int safeRows = Math.max(1, maxGridRows);
+        if (!isWidget()) return 1;
+        int target = spanRows > 0 ? spanRows : 2;
+        return Math.max(1, Math.min(safeRows, target));
+    }
+
+    public String getShortcutDedupeKey() {
+        if (TYPE_BUILTIN.equals(type)) return "builtin:" + (builtinKey != null ? builtinKey : "");
+        if (TYPE_APP.equals(type)) return "app:" + (packageName != null ? packageName : "") + "/" + (activityName != null ? activityName : "");
+        if (TYPE_WEB.equals(type)) return "web:" + (url != null ? url : "");
+        return null;
     }
 
     public static DesktopItem createBuiltin(String title, String builtinKey, int col, int row, int workspace) {
@@ -86,6 +115,8 @@ public class DesktopItem {
         item.title = "System Monitor";
         item.gridCol = col;
         item.gridRow = row;
+        item.spanCols = 3;
+        item.spanRows = 2;
         item.workspaceIndex = workspace;
         return item;
     }
@@ -97,6 +128,8 @@ public class DesktopItem {
         item.noteText = noteText != null ? noteText : "";
         item.gridCol = col;
         item.gridRow = row;
+        item.spanCols = 3;
+        item.spanRows = 2;
         item.workspaceIndex = workspace;
         return item;
     }
@@ -107,6 +140,8 @@ public class DesktopItem {
         item.title = "Quick Tools";
         item.gridCol = col;
         item.gridRow = row;
+        item.spanCols = 3;
+        item.spanRows = 2;
         item.workspaceIndex = workspace;
         return item;
     }
@@ -125,6 +160,8 @@ public class DesktopItem {
         obj.put("openFloating", openFloating);
         obj.put("gridCol", gridCol);
         obj.put("gridRow", gridRow);
+        obj.put("spanCols", spanCols);
+        obj.put("spanRows", spanRows);
         obj.put("workspaceIndex", workspaceIndex);
 
         JSONArray childArr = new JSONArray();
@@ -149,6 +186,8 @@ public class DesktopItem {
         item.openFloating = obj.optBoolean("openFloating", true);
         item.gridCol = obj.optInt("gridCol", 0);
         item.gridRow = obj.optInt("gridRow", 0);
+        item.spanCols = obj.optInt("spanCols", 0);
+        item.spanRows = obj.optInt("spanRows", 0);
         item.workspaceIndex = obj.optInt("workspaceIndex", 0);
 
         JSONArray arr = obj.optJSONArray("children");

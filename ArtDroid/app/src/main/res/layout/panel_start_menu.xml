@@ -7,9 +7,78 @@
     android:elevation="20dp"
     android:focusable="true"
     android:orientation="vertical"
-    android:padding="16dp">
+    android:padding="@dimen/space_lg">
 
-    <!-- Search Bar -->
+    <!-- Top Drag Header + User Profile & Close -->
+    <LinearLayout
+        android:id="@+id/startMenuDragHeader"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingBottom="@dimen/space_sm">
+
+        <LinearLayout
+            android:id="@+id/btnStartProfile"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="4dp">
+
+            <ImageView
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:contentDescription="User Profile"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_user_avatar" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_sm"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tvStartUserName"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:singleLine="true"
+                    android:text="@string/desktop_default_user"
+                    android:textColor="@color/art_text_primary"
+                    android:textSize="13.5sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvStartUserSubtitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:singleLine="true"
+                    android:text="ArtDroid Desktop Profile"
+                    android:textColor="@color/art_text_secondary"
+                    android:textSize="10.5sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/btnCloseStartMenu"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Close Start Menu"
+            android:padding="6dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_close" />
+    </LinearLayout>
+
+    <!-- Search Applications -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="40dp"
@@ -21,8 +90,8 @@
         <ImageView
             android:layout_width="18dp"
             android:layout_height="18dp"
-            android:src="@drawable/ic_search"
-            android:contentDescription="Search" />
+            android:contentDescription="Search"
+            android:src="@drawable/ic_search" />
 
         <EditText
             android:id="@+id/etStartSearch"
@@ -40,12 +109,12 @@
             android:textSize="13sp" />
     </LinearLayout>
 
-    <!-- Header Row: Pinned / All Apps Toggle -->
+    <!-- Middle Header Row: Pinned / All Apps Toggle -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="14dp"
-        android:layout_marginBottom="8dp"
+        android:layout_marginTop="@dimen/space_md"
+        android:layout_marginBottom="@dimen/space_sm"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
@@ -56,13 +125,13 @@
             android:layout_weight="1"
             android:text="@string/start_pinned"
             android:textColor="@color/art_text_primary"
-            android:textSize="14sp"
+            android:textSize="13.5sp"
             android:textStyle="bold" />
 
         <Button
             android:id="@+id/btnToggleAllApps"
             android:layout_width="wrap_content"
-            android:layout_height="32dp"
+            android:layout_height="30dp"
             android:background="@drawable/bg_button_subtle"
             android:minWidth="0dp"
             android:paddingHorizontal="12dp"
@@ -70,10 +139,10 @@
             android:text="@string/start_all_apps"
             android:textAllCaps="false"
             android:textColor="@color/art_text_primary"
-            android:textSize="12sp" />
+            android:textSize="11.5sp" />
     </LinearLayout>
 
-    <!-- Main Content Area (Pinned + Recommended OR All Apps / Search Results) -->
+    <!-- Middle Content Area (Pinned + Recommended OR All Apps / Search Results) -->
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -99,7 +168,7 @@
                 android:layout_marginBottom="6dp"
                 android:text="@string/start_recommended"
                 android:textColor="@color/art_text_primary"
-                android:textSize="13sp"
+                android:textSize="12.5sp"
                 android:textStyle="bold" />
 
             <androidx.recyclerview.widget.RecyclerView
@@ -117,61 +186,51 @@
             android:visibility="gone" />
     </FrameLayout>
 
-    <!-- Bottom Bar: User Profile + Settings + Power Menu -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="@dimen/space_sm"
+        android:background="@color/art_divider" />
+
+    <!-- Bottom Bar: User Info + Settings + Power Menu -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="44dp"
-        android:layout_marginTop="10dp"
+        android:layout_height="40dp"
+        android:layout_marginTop="6dp"
         android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingTop="6dp">
+        android:orientation="horizontal">
 
-        <LinearLayout
-            android:id="@+id/btnStartProfile"
+        <TextView
+            android:id="@+id/tvStartFooterInfo"
             android:layout_width="0dp"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:background="?attr/selectableItemBackground"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingHorizontal="6dp">
-
-            <ImageView
-                android:layout_width="28dp"
-                android:layout_height="28dp"
-                android:src="@drawable/ic_user_avatar"
-                android:contentDescription="User Profile" />
-
-            <TextView
-                android:id="@+id/tvStartUserName"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="10dp"
-                android:text="@string/desktop_default_user"
-                android:textColor="@color/art_text_primary"
-                android:textSize="13sp"
-                android:textStyle="bold" />
-        </LinearLayout>
+            android:ellipsize="end"
+            android:paddingHorizontal="4dp"
+            android:singleLine="true"
+            android:text="0 apps ready"
+            android:textColor="@color/art_text_secondary"
+            android:textSize="11.5sp" />
 
         <ImageButton
             android:id="@+id/btnStartSettings"
-            android:layout_width="38dp"
-            android:layout_height="38dp"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="Settings"
-            android:padding="8dp"
+            android:padding="7dp"
+            android:scaleType="fitCenter"
             android:src="@drawable/ic_settings" />
 
         <ImageButton
             android:id="@+id/btnStartPower"
-            android:layout_width="38dp"
-            android:layout_height="38dp"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
             android:layout_marginStart="6dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="Power Menu"
-            android:padding="8dp"
+            android:padding="7dp"
+            android:scaleType="fitCenter"
             android:src="@drawable/ic_power" />
     </LinearLayout>
 </LinearLayout>

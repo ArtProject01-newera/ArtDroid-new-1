@@ -7,30 +7,37 @@
 
     <!-- Left Note List -->
     <LinearLayout
-        android:layout_width="160dp"
+        android:layout_width="116dp"
         android:layout_height="match_parent"
         android:background="@color/art_surface"
         android:orientation="vertical"
-        android:padding="8dp">
+        android:padding="@dimen/space_sm">
 
         <Button
             android:id="@+id/btnNoteNew"
             android:layout_width="match_parent"
-            android:layout_height="36dp"
+            android:layout_height="34dp"
             android:background="@drawable/bg_button_primary"
+            android:paddingVertical="0dp"
             android:text="+ New Note"
             android:textAllCaps="false"
             android:textColor="#FFFFFF"
-            android:textSize="12sp" />
+            android:textSize="11.5sp" />
 
         <ListView
             android:id="@+id/lvNotesList"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="@dimen/space_sm"
             android:layout_weight="1"
+            android:divider="@color/art_divider"
             android:dividerHeight="1dp" />
     </LinearLayout>
+
+    <View
+        android:layout_width="1dp"
+        android:layout_height="match_parent"
+        android:background="@color/art_divider" />
 
     <!-- Right Note Editor -->
     <LinearLayout
@@ -38,7 +45,7 @@
         android:layout_height="match_parent"
         android:layout_weight="1"
         android:orientation="vertical"
-        android:padding="12dp">
+        android:padding="@dimen/space_md">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -49,32 +56,33 @@
             <EditText
                 android:id="@+id/etNoteTitle"
                 android:layout_width="0dp"
-                android:layout_height="40dp"
+                android:layout_height="38dp"
                 android:layout_weight="1"
                 android:background="@null"
                 android:hint="Note title"
                 android:singleLine="true"
                 android:textColor="@color/art_text_primary"
-                android:textSize="15sp"
+                android:textColorHint="@color/art_text_secondary"
+                android:textSize="14.5sp"
                 android:textStyle="bold" />
 
             <Button
                 android:id="@+id/btnNoteSave"
                 android:layout_width="wrap_content"
-                android:layout_height="32dp"
+                android:layout_height="30dp"
                 android:background="@drawable/bg_button_primary"
                 android:minWidth="0dp"
-                android:paddingHorizontal="12dp"
+                android:paddingHorizontal="10dp"
                 android:paddingVertical="0dp"
                 android:text="Save"
                 android:textAllCaps="false"
                 android:textColor="#FFFFFF"
-                android:textSize="12sp" />
+                android:textSize="11.5sp" />
 
             <Button
                 android:id="@+id/btnNoteDelete"
                 android:layout_width="wrap_content"
-                android:layout_height="32dp"
+                android:layout_height="30dp"
                 android:layout_marginStart="6dp"
                 android:background="@drawable/bg_button_subtle"
                 android:minWidth="0dp"
@@ -83,20 +91,27 @@
                 android:text="Delete"
                 android:textAllCaps="false"
                 android:textColor="@color/art_danger"
-                android:textSize="12sp" />
+                android:textSize="11.5sp" />
         </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="4dp"
+            android:background="@color/art_divider" />
 
         <EditText
             android:id="@+id/etNoteBody"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="@dimen/space_sm"
             android:layout_weight="1"
             android:background="@drawable/bg_button_subtle"
             android:gravity="top|start"
             android:hint="Write your note here…"
             android:padding="10dp"
             android:textColor="@color/art_text_primary"
+            android:textColorHint="@color/art_text_secondary"
             android:textSize="13sp" />
     </LinearLayout>
 </LinearLayout>

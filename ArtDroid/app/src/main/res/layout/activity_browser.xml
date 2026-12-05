@@ -12,7 +12,7 @@
         android:background="@color/art_window_titlebar"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingHorizontal="8dp">
+        android:paddingHorizontal="@dimen/space_sm">
 
         <HorizontalScrollView
             android:layout_width="0dp"
@@ -35,6 +35,7 @@
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="New Tab"
             android:padding="6dp"
+            android:scaleType="fitCenter"
             android:src="@drawable/ic_add" />
 
         <ImageButton
@@ -44,8 +45,14 @@
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="Close Browser"
             android:padding="6dp"
+            android:scaleType="fitCenter"
             android:src="@drawable/ic_close" />
     </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/art_divider" />
 
     <!-- Navigation & URL Toolbar -->
     <LinearLayout
@@ -58,29 +65,32 @@
 
         <ImageButton
             android:id="@+id/btnBrowserBack"
-            android:layout_width="34dp"
-            android:layout_height="34dp"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="Back"
-            android:padding="7dp"
+            android:padding="6dp"
+            android:scaleType="fitCenter"
             android:src="@drawable/ic_back" />
 
         <ImageButton
             android:id="@+id/btnBrowserForward"
-            android:layout_width="34dp"
-            android:layout_height="34dp"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="Forward"
-            android:padding="7dp"
+            android:padding="6dp"
+            android:scaleType="fitCenter"
             android:src="@drawable/ic_forward" />
 
         <ImageButton
             android:id="@+id/btnBrowserRefresh"
-            android:layout_width="34dp"
-            android:layout_height="34dp"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="Refresh"
-            android:padding="7dp"
+            android:padding="6dp"
+            android:scaleType="fitCenter"
             android:src="@drawable/ic_refresh" />
 
         <EditText
@@ -97,21 +107,22 @@
             android:singleLine="true"
             android:textColor="@color/art_text_primary"
             android:textColorHint="@color/art_text_secondary"
-            android:textSize="13sp" />
+            android:textSize="12.5sp" />
 
         <ImageButton
             android:id="@+id/btnBrowserBookmark"
-            android:layout_width="34dp"
-            android:layout_height="34dp"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="Bookmark"
-            android:padding="7dp"
+            android:padding="6dp"
+            android:scaleType="fitCenter"
             android:src="@drawable/ic_bookmark" />
 
         <Button
             android:id="@+id/btnBrowserDesktopMode"
             android:layout_width="wrap_content"
-            android:layout_height="30dp"
+            android:layout_height="28dp"
             android:layout_marginStart="4dp"
             android:background="@drawable/bg_button_subtle"
             android:minWidth="0dp"
@@ -124,7 +135,7 @@
         <Button
             android:id="@+id/btnBrowserMenu"
             android:layout_width="wrap_content"
-            android:layout_height="30dp"
+            android:layout_height="28dp"
             android:layout_marginStart="4dp"
             android:background="@drawable/bg_button_subtle"
             android:minWidth="0dp"
@@ -136,60 +147,71 @@
             android:textSize="11sp" />
     </LinearLayout>
 
-    <!-- Quick Links Bar: Google, YouTube, Gmail, Drive -->
-    <LinearLayout
+    <!-- Scrollable Quick Links Bar -->
+    <HorizontalScrollView
         android:layout_width="match_parent"
         android:layout_height="34dp"
         android:background="@color/art_surface"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingHorizontal="10dp">
+        android:scrollbars="none">
 
-        <TextView
-            android:id="@+id/btnQuickGoogle"
+        <LinearLayout
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:background="?attr/selectableItemBackground"
-            android:paddingHorizontal="10dp"
-            android:paddingVertical="4dp"
-            android:text="Google"
-            android:textColor="@color/art_accent"
-            android:textSize="12sp"
-            android:textStyle="bold" />
+            android:layout_height="match_parent"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="10dp">
 
-        <TextView
-            android:id="@+id/btnQuickYoutube"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:background="?attr/selectableItemBackground"
-            android:paddingHorizontal="10dp"
-            android:paddingVertical="4dp"
-            android:text="YouTube"
-            android:textColor="@color/art_text_primary"
-            android:textSize="12sp" />
+            <TextView
+                android:id="@+id/btnQuickGoogle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="?attr/selectableItemBackground"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="4dp"
+                android:text="Google"
+                android:textColor="@color/art_accent"
+                android:textSize="12sp"
+                android:textStyle="bold" />
 
-        <TextView
-            android:id="@+id/btnQuickGmail"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:background="?attr/selectableItemBackground"
-            android:paddingHorizontal="10dp"
-            android:paddingVertical="4dp"
-            android:text="Gmail"
-            android:textColor="@color/art_text_primary"
-            android:textSize="12sp" />
+            <TextView
+                android:id="@+id/btnQuickYoutube"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="?attr/selectableItemBackground"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="4dp"
+                android:text="YouTube"
+                android:textColor="@color/art_text_primary"
+                android:textSize="12sp" />
 
-        <TextView
-            android:id="@+id/btnQuickDrive"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:background="?attr/selectableItemBackground"
-            android:paddingHorizontal="10dp"
-            android:paddingVertical="4dp"
-            android:text="Google Drive"
-            android:textColor="@color/art_text_primary"
-            android:textSize="12sp" />
-    </LinearLayout>
+            <TextView
+                android:id="@+id/btnQuickGmail"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="?attr/selectableItemBackground"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="4dp"
+                android:text="Gmail"
+                android:textColor="@color/art_text_primary"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/btnQuickDrive"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="?attr/selectableItemBackground"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="4dp"
+                android:text="Google Drive"
+                android:textColor="@color/art_text_primary"
+                android:textSize="12sp" />
+        </LinearLayout>
+    </HorizontalScrollView>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/art_divider" />
 
     <ProgressBar
         android:id="@+id/browserProgress"

@@ -2,11 +2,13 @@ package com.alfadesk.artdroid;
 
 import android.app.AlertDialog;
 import android.content.Context;
+import android.content.res.Configuration;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -32,6 +34,7 @@ public class TaskbarManager {
     public interface TaskbarCallback {
         void onToggleStartMenu();
         void onOpenSearch();
+        void onOpenAppDrawer();
         void onToggleWorkspaces();
         void onOpenWindowSwitcher();
         void onToggleQuickSettings();
@@ -48,6 +51,7 @@ public class TaskbarManager {
     private final View taskbarRoot;
     private final View leftSpacer;
     private final LinearLayout appsContainer;
+    private final TextView tvSearchLabel;
     private final ImageView ivWifi;
     private final TextView tvBattery;
     private final TextView tvClock;
@@ -75,6 +79,7 @@ public class TaskbarManager {
 
         this.leftSpacer = taskbarRoot.findViewById(R.id.taskbarLeftSpacer);
         this.appsContainer = taskbarRoot.findViewById(R.id.taskbarAppsContainer);
+        this.tvSearchLabel = taskbarRoot.findViewById(R.id.tvTaskbarSearchLabel);
         this.ivWifi = taskbarRoot.findViewById(R.id.ivTrayWifi);
         this.tvBattery = taskbarRoot.findViewById(R.id.tvTrayBattery);
         this.tvClock = taskbarRoot.findViewById(R.id.tvTrayClock);
@@ -84,14 +89,19 @@ public class TaskbarManager {
 
         ImageButton btnStart = taskbarRoot.findViewById(R.id.btnStart);
         View btnSearch = taskbarRoot.findViewById(R.id.btnTaskbarSearch);
+        ImageButton btnAppDrawer = taskbarRoot.findViewById(R.id.btnAppDrawer);
         ImageButton btnWorkspaces = taskbarRoot.findViewById(R.id.btnWorkspaces);
         ImageButton btnWindowSwitcher = taskbarRoot.findViewById(R.id.btnWindowSwitcher);
         ImageButton btnClipboard = taskbarRoot.findViewById(R.id.btnTrayClipboard);
         View btnQuickSettings = taskbarRoot.findViewById(R.id.btnQuickSettings);
         View btnNotifications = taskbarRoot.findViewById(R.id.btnNotificationCenter);
+        ImageButton btnShowDesktop = taskbarRoot.findViewById(R.id.btnShowDesktop);
 
         btnStart.setOnClickListener(v -> callback.onToggleStartMenu());
         btnSearch.setOnClickListener(v -> callback.onOpenSearch());
+        if (btnAppDrawer != null) {
+            btnAppDrawer.setOnClickListener(v -> callback.onOpenAppDrawer());
+        }
         btnWorkspaces.setOnClickListener(v -> callback.onToggleWorkspaces());
         if (tvWorkspaceIndicator != null) {
             tvWorkspaceIndicator.setOnClickListener(v -> callback.onToggleWorkspaces());
@@ -102,11 +112,27 @@ public class TaskbarManager {
         btnQuickSettings.setOnClickListener(v -> callback.onToggleQuickSettings());
         btnNotifications.setOnClickListener(v -> callback.onToggleNotifications());
         btnClipboard.setOnClickListener(v -> showClipboardHistoryDialog());
+        if (btnShowDesktop != null) {
+            btnShowDesktop.setOnClickListener(v -> windowManager.toggleShowDesktop());
+        }
 
         applyAlignment();
+        updateResponsiveDensity();
         updateWorkspaceIndicator();
         refreshTaskbarApps();
         updateSystemTray();
+    }
+
+    public void updateResponsiveDensity() {
+        Configuration cfg = context.getResources().getConfiguration();
+        int screenWdp = cfg.screenWidthDp > 0 ? cfg.screenWidthDp : 360;
+        boolean compact = screenWdp < 440;
+        if (tvSearchLabel != null) {
+            tvSearchLabel.setVisibility(compact ? View.GONE : View.VISIBLE);
+        }
+        if (tvDate != null) {
+            tvDate.setVisibility(compact ? View.GONE : View.VISIBLE);
+        }
     }
 
     public void updateWorkspaceIndicator() {
@@ -157,6 +183,7 @@ public class TaskbarManager {
         Set<String> added = new HashSet<>();
 
         for (String key : pinned) {
+            if (key == null || added.contains(key)) continue;
             added.add(key);
             WindowInfo match = findRunningByKey(running, key);
             addTaskbarIcon(key, match);
@@ -182,10 +209,19 @@ public class TaskbarManager {
         View dot = itemView.findViewById(R.id.viewTaskbarRunningDot);
 
         appManager.bindIconByKey(iv, appKey);
+        WindowInfo active = windowManager.getActiveWindow();
         if (runningWindow != null) {
+            boolean isActive = (runningWindow == active && !runningWindow.isMinimized);
+            itemView.setBackgroundResource(isActive
+                    ? R.drawable.bg_taskbar_app_active
+                    : R.drawable.bg_desktop_item_selector);
             dot.setVisibility(View.VISIBLE);
             dot.setAlpha(runningWindow.isMinimized ? 0.45f : 1.0f);
+            ViewGroup.LayoutParams dotLp = dot.getLayoutParams();
+            dotLp.width = Math.round((isActive ? 18 : 10) * context.getResources().getDisplayMetrics().density);
+            dot.setLayoutParams(dotLp);
         } else {
+            itemView.setBackgroundResource(R.drawable.bg_desktop_item_selector);
             dot.setVisibility(View.INVISIBLE);
         }
 

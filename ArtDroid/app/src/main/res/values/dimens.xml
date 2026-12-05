@@ -1,12 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <dimen name="taskbar_height">48dp</dimen>
-    <dimen name="desktop_icon_size_small">40dp</dimen>
-    <dimen name="desktop_icon_size_medium">52dp</dimen>
-    <dimen name="desktop_icon_size_large">64dp</dimen>
-    <dimen name="desktop_cell_width">88dp</dimen>
-    <dimen name="desktop_cell_height">96dp</dimen>
-    <dimen name="panel_corner_radius">14dp</dimen>
+    <dimen name="space_xs">4dp</dimen>
+    <dimen name="space_sm">8dp</dimen>
+    <dimen name="space_md">12dp</dimen>
+    <dimen name="space_lg">16dp</dimen>
+    <dimen name="space_xl">24dp</dimen>
+
+    <dimen name="status_bar_height">30dp</dimen>
+    <dimen name="taskbar_height">52dp</dimen>
+    <dimen name="desktop_icon_size_small">38dp</dimen>
+    <dimen name="desktop_icon_size_medium">48dp</dimen>
+    <dimen name="desktop_icon_size_large">58dp</dimen>
+    <dimen name="desktop_cell_width">84dp</dimen>
+    <dimen name="desktop_cell_height">94dp</dimen>
+    <dimen name="panel_corner_radius">16dp</dimen>
     <dimen name="window_corner_radius">12dp</dimen>
-    <dimen name="window_titlebar_height">38dp</dimen>
+    <dimen name="window_titlebar_height">40dp</dimen>
 </resources>

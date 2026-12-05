@@ -4,7 +4,7 @@
     android:layout_height="match_parent"
     android:background="@color/art_window_bg"
     android:orientation="vertical"
-    android:padding="14dp">
+    android:padding="@dimen/space_md">
 
     <!-- Mode Tabs -->
     <LinearLayout
@@ -18,6 +18,7 @@
             android:layout_height="34dp"
             android:layout_weight="1"
             android:background="@drawable/bg_button_primary"
+            android:paddingVertical="0dp"
             android:text="Clock"
             android:textAllCaps="false"
             android:textColor="#FFFFFF"
@@ -30,6 +31,7 @@
             android:layout_marginStart="6dp"
             android:layout_weight="1"
             android:background="@drawable/bg_button_subtle"
+            android:paddingVertical="0dp"
             android:text="Stopwatch"
             android:textAllCaps="false"
             android:textColor="@color/art_text_primary"
@@ -42,20 +44,24 @@
             android:layout_marginStart="6dp"
             android:layout_weight="1"
             android:background="@drawable/bg_button_subtle"
+            android:paddingVertical="0dp"
             android:text="Timer"
             android:textAllCaps="false"
             android:textColor="@color/art_text_primary"
             android:textSize="12sp" />
     </LinearLayout>
 
-    <!-- Clock Display -->
+    <!-- Clock Display Card -->
     <LinearLayout
         android:id="@+id/clockPaneMain"
         android:layout_width="match_parent"
         android:layout_height="0dp"
+        android:layout_marginTop="@dimen/space_md"
         android:layout_weight="1"
+        android:background="@drawable/bg_button_subtle"
         android:gravity="center"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:padding="@dimen/space_lg">
 
         <TextView
             android:id="@+id/tvClockBigTime"
@@ -63,7 +69,7 @@
             android:layout_height="wrap_content"
             android:text="12:00:00"
             android:textColor="@color/art_text_primary"
-            android:textSize="38sp"
+            android:textSize="36sp"
             android:textStyle="bold" />
 
         <TextView
@@ -73,7 +79,7 @@
             android:layout_marginTop="6dp"
             android:text="Saturday, Dec 5, 2026"
             android:textColor="@color/art_text_secondary"
-            android:textSize="14sp" />
+            android:textSize="13.5sp" />
     </LinearLayout>
 
     <!-- Stopwatch / Timer Controls -->
@@ -81,6 +87,7 @@
         android:id="@+id/clockPaneControls"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_md"
         android:gravity="center"
         android:orientation="vertical"
         android:visibility="gone">
@@ -106,19 +113,21 @@
 
             <Button
                 android:id="@+id/btnClockStartPause"
-                android:layout_width="100dp"
-                android:layout_height="38dp"
+                android:layout_width="104dp"
+                android:layout_height="36dp"
                 android:background="@drawable/bg_button_primary"
+                android:paddingVertical="0dp"
                 android:text="Start"
                 android:textAllCaps="false"
                 android:textColor="#FFFFFF" />
 
             <Button
                 android:id="@+id/btnClockReset"
-                android:layout_width="100dp"
-                android:layout_height="38dp"
+                android:layout_width="104dp"
+                android:layout_height="36dp"
                 android:layout_marginStart="10dp"
                 android:background="@drawable/bg_button_subtle"
+                android:paddingVertical="0dp"
                 android:text="Reset"
                 android:textAllCaps="false"
                 android:textColor="@color/art_text_primary" />

@@ -12,7 +12,7 @@
         android:background="@color/art_surface_card"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingHorizontal="8dp">
+        android:paddingHorizontal="@dimen/space_sm">
 
         <TextView
             android:id="@+id/tvMediaTitle"
@@ -29,7 +29,7 @@
         <Button
             android:id="@+id/btnMediaPrev"
             android:layout_width="wrap_content"
-            android:layout_height="30dp"
+            android:layout_height="28dp"
             android:background="@drawable/bg_button_subtle"
             android:minWidth="0dp"
             android:paddingHorizontal="10dp"
@@ -42,7 +42,7 @@
         <Button
             android:id="@+id/btnMediaNext"
             android:layout_width="wrap_content"
-            android:layout_height="30dp"
+            android:layout_height="28dp"
             android:layout_marginStart="4dp"
             android:background="@drawable/bg_button_subtle"
             android:minWidth="0dp"
@@ -56,7 +56,7 @@
         <Button
             android:id="@+id/btnMediaAction"
             android:layout_width="wrap_content"
-            android:layout_height="30dp"
+            android:layout_height="28dp"
             android:layout_marginStart="4dp"
             android:background="@drawable/bg_button_primary"
             android:minWidth="0dp"
@@ -68,6 +68,11 @@
             android:textSize="11sp" />
     </LinearLayout>
 
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/art_divider" />
+
     <!-- Content Host -->
     <FrameLayout
         android:layout_width="match_parent"
@@ -78,9 +83,9 @@
             android:id="@+id/ivMediaImage"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
+            android:contentDescription="Media Preview"
             android:scaleType="fitCenter"
-            android:visibility="gone"
-            android:contentDescription="Media Preview" />
+            android:visibility="gone" />
 
         <VideoView
             android:id="@+id/vvMediaVideo"
@@ -96,8 +101,9 @@
             android:background="@color/art_window_bg"
             android:gravity="top|start"
             android:hint="Type or open a text file…"
-            android:padding="12dp"
+            android:padding="@dimen/space_md"
             android:textColor="@color/art_text_primary"
+            android:textColorHint="@color/art_text_secondary"
             android:textSize="13sp"
             android:typeface="monospace"
             android:visibility="gone" />
@@ -108,12 +114,14 @@
             android:layout_height="match_parent"
             android:gravity="center"
             android:orientation="vertical"
-            android:padding="16dp"
+            android:padding="@dimen/space_lg"
             android:visibility="gone">
 
             <ImageView
-                android:layout_width="64dp"
-                android:layout_height="64dp"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:contentDescription="Music"
+                android:scaleType="fitCenter"
                 android:src="@drawable/ic_music" />
 
             <TextView
@@ -121,7 +129,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
+                android:ellipsize="end"
                 android:gravity="center"
+                android:maxLines="2"
                 android:text="No Audio Selected"
                 android:textColor="@color/art_text_primary"
                 android:textSize="14sp"
@@ -135,10 +145,11 @@
 
             <Button
                 android:id="@+id/btnMusicPlayPause"
-                android:layout_width="120dp"
-                android:layout_height="38dp"
+                android:layout_width="128dp"
+                android:layout_height="36dp"
                 android:layout_marginTop="12dp"
                 android:background="@drawable/bg_button_primary"
+                android:paddingVertical="0dp"
                 android:text="Play / Pause"
                 android:textAllCaps="false"
                 android:textColor="#FFFFFF" />

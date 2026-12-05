@@ -12,7 +12,7 @@
         android:background="@color/art_window_titlebar"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingHorizontal="16dp">
+        android:paddingHorizontal="@dimen/space_lg">
 
         <ImageButton
             android:id="@+id/btnSettingsBack"
@@ -21,18 +21,24 @@
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="Back"
             android:padding="6dp"
+            android:scaleType="fitCenter"
             android:src="@drawable/ic_back" />
 
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
+            android:layout_marginStart="@dimen/space_md"
             android:layout_weight="1"
             android:text="@string/settings_title"
             android:textColor="@color/art_text_primary"
             android:textSize="16sp"
             android:textStyle="bold" />
     </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/art_divider" />
 
     <ScrollView
         android:layout_width="match_parent"
@@ -43,7 +49,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="20dp">
+            android:padding="@dimen/space_lg">
 
             <!-- Default Launcher Section -->
             <TextView
@@ -66,7 +72,7 @@
             <Button
                 android:id="@+id/btnSetDefaultLauncher"
                 android:layout_width="match_parent"
-                android:layout_height="44dp"
+                android:layout_height="42dp"
                 android:layout_marginTop="8dp"
                 android:background="@drawable/bg_button_primary"
                 android:text="@string/set_default_launcher"
@@ -83,11 +89,17 @@
                 android:textAllCaps="false"
                 android:textColor="@color/art_text_primary" />
 
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="@dimen/space_lg"
+                android:background="@color/art_divider" />
+
             <!-- Multi-Language -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
+                android:layout_marginTop="@dimen/space_lg"
                 android:text="@string/settings_language"
                 android:textColor="@color/art_accent"
                 android:textSize="13sp"
@@ -111,7 +123,7 @@
                     android:id="@+id/rbLangEnglish"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="14dp"
+                    android:layout_marginStart="12dp"
                     android:text="English"
                     android:textColor="@color/art_text_primary" />
 
@@ -119,16 +131,22 @@
                     android:id="@+id/rbLangIndonesian"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="14dp"
+                    android:layout_marginStart="12dp"
                     android:text="Bahasa Indonesia"
                     android:textColor="@color/art_text_primary" />
             </RadioGroup>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="@dimen/space_lg"
+                android:background="@color/art_divider" />
 
             <!-- Display Profiles & Scaling -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
+                android:layout_marginTop="@dimen/space_lg"
                 android:text="@string/settings_display_profile"
                 android:textColor="@color/art_accent"
                 android:textSize="13sp"
@@ -201,11 +219,17 @@
                     android:max="65" />
             </LinearLayout>
 
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="@dimen/space_lg"
+                android:background="@color/art_divider" />
+
             <!-- Theme & Wallpaper -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
+                android:layout_marginTop="@dimen/space_lg"
                 android:text="Theme &amp; Appearance"
                 android:textColor="@color/art_accent"
                 android:textSize="13sp"
@@ -229,7 +253,7 @@
                     android:id="@+id/rbThemeLight"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="16dp"
+                    android:layout_marginStart="14dp"
                     android:text="Light Mode"
                     android:textColor="@color/art_text_primary" />
 
@@ -237,7 +261,7 @@
                     android:id="@+id/rbThemeDark"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="16dp"
+                    android:layout_marginStart="14dp"
                     android:text="Dark Mode"
                     android:textColor="@color/art_text_primary" />
             </RadioGroup>
@@ -263,6 +287,7 @@
                     android:layout_height="38dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_button_subtle"
+                    android:paddingVertical="0dp"
                     android:text="Bloom"
                     android:textAllCaps="false"
                     android:textColor="@color/art_text_primary"
@@ -275,6 +300,7 @@
                     android:layout_marginStart="6dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_button_subtle"
+                    android:paddingVertical="0dp"
                     android:text="Midnight"
                     android:textAllCaps="false"
                     android:textColor="@color/art_text_primary"
@@ -287,6 +313,7 @@
                     android:layout_marginStart="6dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_button_subtle"
+                    android:paddingVertical="0dp"
                     android:text="Sunrise"
                     android:textAllCaps="false"
                     android:textColor="@color/art_text_primary"
@@ -299,6 +326,7 @@
                     android:layout_marginStart="6dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_button_subtle"
+                    android:paddingVertical="0dp"
                     android:text="Emerald"
                     android:textAllCaps="false"
                     android:textColor="@color/art_text_primary"
@@ -336,6 +364,7 @@
                     android:layout_height="36dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_button_subtle"
+                    android:paddingVertical="0dp"
                     android:text="Blue"
                     android:textAllCaps="false"
                     android:textColor="#0078D4"
@@ -348,6 +377,7 @@
                     android:layout_marginStart="4dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_button_subtle"
+                    android:paddingVertical="0dp"
                     android:text="Indigo"
                     android:textAllCaps="false"
                     android:textColor="#6366F1"
@@ -360,6 +390,7 @@
                     android:layout_marginStart="4dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_button_subtle"
+                    android:paddingVertical="0dp"
                     android:text="Emerald"
                     android:textAllCaps="false"
                     android:textColor="#10B981"
@@ -372,6 +403,7 @@
                     android:layout_marginStart="4dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_button_subtle"
+                    android:paddingVertical="0dp"
                     android:text="Crimson"
                     android:textAllCaps="false"
                     android:textColor="#DC2626"
@@ -384,17 +416,24 @@
                     android:layout_marginStart="4dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_button_subtle"
+                    android:paddingVertical="0dp"
                     android:text="Amber"
                     android:textAllCaps="false"
                     android:textColor="#D97706"
                     android:textSize="11sp" />
             </LinearLayout>
 
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="@dimen/space_lg"
+                android:background="@color/art_divider" />
+
             <!-- Desktop & Taskbar -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
+                android:layout_marginTop="@dimen/space_lg"
                 android:text="Desktop &amp; Taskbar Customization"
                 android:textColor="@color/art_accent"
                 android:textSize="13sp"
@@ -495,11 +534,17 @@
                     android:textColor="#FFFFFF" />
             </LinearLayout>
 
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="@dimen/space_lg"
+                android:background="@color/art_divider" />
+
             <!-- Backup & Restore -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
+                android:layout_marginTop="@dimen/space_lg"
                 android:text="Configuration Backup &amp; Cache"
                 android:textColor="@color/art_accent"
                 android:textSize="13sp"

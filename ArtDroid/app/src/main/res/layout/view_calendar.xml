@@ -4,7 +4,7 @@
     android:layout_height="match_parent"
     android:background="@color/art_window_bg"
     android:orientation="vertical"
-    android:padding="12dp">
+    android:padding="@dimen/space_md">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -14,9 +14,11 @@
 
         <Button
             android:id="@+id/btnCalPrev"
-            android:layout_width="40dp"
-            android:layout_height="34dp"
+            android:layout_width="38dp"
+            android:layout_height="32dp"
             android:background="@drawable/bg_button_subtle"
+            android:minWidth="0dp"
+            android:padding="0dp"
             android:text="&lt;"
             android:textColor="@color/art_text_primary" />
 
@@ -28,14 +30,16 @@
             android:gravity="center"
             android:text="December 2026"
             android:textColor="@color/art_text_primary"
-            android:textSize="15sp"
+            android:textSize="14.5sp"
             android:textStyle="bold" />
 
         <Button
             android:id="@+id/btnCalNext"
-            android:layout_width="40dp"
-            android:layout_height="34dp"
+            android:layout_width="38dp"
+            android:layout_height="32dp"
             android:background="@drawable/bg_button_subtle"
+            android:minWidth="0dp"
+            android:padding="0dp"
             android:text="&gt;"
             android:textColor="@color/art_text_primary" />
     </LinearLayout>
@@ -44,38 +48,46 @@
         android:id="@+id/calGrid"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="@dimen/space_sm"
         android:layout_weight="1"
         android:columnCount="7"
         android:rowCount="7" />
 
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="@dimen/space_sm"
+        android:background="@color/art_divider" />
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="@dimen/space_sm"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
         <EditText
             android:id="@+id/etCalEvent"
             android:layout_width="0dp"
-            android:layout_height="36dp"
+            android:layout_height="34dp"
             android:layout_weight="1"
             android:background="@drawable/bg_search_box"
             android:hint="Add event for selected date"
             android:paddingHorizontal="12dp"
             android:singleLine="true"
             android:textColor="@color/art_text_primary"
+            android:textColorHint="@color/art_text_secondary"
             android:textSize="12sp" />
 
         <Button
             android:id="@+id/btnCalAddEvent"
             android:layout_width="wrap_content"
-            android:layout_height="36dp"
+            android:layout_height="34dp"
             android:layout_marginStart="6dp"
             android:background="@drawable/bg_button_primary"
             android:minWidth="0dp"
             android:paddingHorizontal="12dp"
+            android:paddingVertical="0dp"
             android:text="Add"
             android:textAllCaps="false"
             android:textColor="#FFFFFF"
@@ -90,5 +102,5 @@
         android:maxLines="3"
         android:text="No events on selected date"
         android:textColor="@color/art_text_secondary"
-        android:textSize="12sp" />
+        android:textSize="11.5sp" />
 </LinearLayout>

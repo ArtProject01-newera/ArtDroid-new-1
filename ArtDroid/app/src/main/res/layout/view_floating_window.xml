@@ -3,7 +3,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/bg_window_frame"
-    android:elevation="10dp">
+    android:elevation="12dp">
 
     <!-- Window Titlebar (Draggable) -->
     <LinearLayout
@@ -20,9 +20,9 @@
             android:layout_width="18dp"
             android:layout_height="18dp"
             android:adjustViewBounds="true"
+            android:contentDescription="Window Icon"
             android:scaleType="fitCenter"
-            android:src="@drawable/ic_file_manager"
-            android:contentDescription="Window Icon" />
+            android:src="@drawable/ic_file_manager" />
 
         <TextView
             android:id="@+id/tvWindowTitle"
@@ -51,6 +51,7 @@
             android:id="@+id/btnWindowSnapRight"
             android:layout_width="28dp"
             android:layout_height="28dp"
+            android:layout_marginStart="2dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="Snap Right"
             android:padding="6dp"
@@ -61,6 +62,7 @@
             android:id="@+id/btnWindowMinimize"
             android:layout_width="28dp"
             android:layout_height="28dp"
+            android:layout_marginStart="2dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="Minimize"
             android:padding="6dp"
@@ -71,6 +73,7 @@
             android:id="@+id/btnWindowMaximize"
             android:layout_width="28dp"
             android:layout_height="28dp"
+            android:layout_marginStart="2dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="Maximize"
             android:padding="6dp"
@@ -81,6 +84,7 @@
             android:id="@+id/btnWindowClose"
             android:layout_width="28dp"
             android:layout_height="28dp"
+            android:layout_marginStart="2dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="Close"
             android:padding="6dp"
@@ -88,20 +92,31 @@
             android:src="@drawable/ic_close" />
     </LinearLayout>
 
+    <View
+        android:id="@+id/windowTitleDivider"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_below="@id/windowTitleBar"
+        android:background="@color/art_divider" />
+
     <!-- App Content Body -->
     <FrameLayout
         android:id="@+id/windowContentContainer"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_below="@id/windowTitleBar"
+        android:layout_below="@id/windowTitleDivider"
         android:background="@color/art_window_bg" />
 
-    <!-- Bottom-Right Resize Grip -->
-    <View
+    <!-- Bottom-Right Diagonal Resize Handle -->
+    <ImageView
         android:id="@+id/windowResizeGrip"
-        android:layout_width="22dp"
-        android:layout_height="22dp"
+        android:layout_width="28dp"
+        android:layout_height="28dp"
         android:layout_alignParentEnd="true"
         android:layout_alignParentBottom="true"
-        android:background="#33888888" />
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="Resize Window"
+        android:padding="6dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_resize_grip" />
 </RelativeLayout>

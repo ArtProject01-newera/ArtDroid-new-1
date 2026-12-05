@@ -28,6 +28,7 @@ public class WebAppManagerView {
 
         LinearLayout root = new LinearLayout(context);
         root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundColor(context.getResources().getColor(R.color.art_window_bg));
         root.setPadding(dp(context, 12), dp(context, 12), dp(context, 12), dp(context, 12));
 
         LinearLayout header = new LinearLayout(context);
@@ -36,7 +37,7 @@ public class WebAppManagerView {
 
         TextView tvTitle = new TextView(context);
         tvTitle.setText("Web Apps Manager");
-        tvTitle.setTextSize(15f);
+        tvTitle.setTextSize(14.5f);
         tvTitle.setTypeface(null, android.graphics.Typeface.BOLD);
         tvTitle.setTextColor(context.getResources().getColor(R.color.art_text_primary));
         tvTitle.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -44,9 +45,14 @@ public class WebAppManagerView {
         Button btnAdd = new Button(context);
         btnAdd.setText("+ Add Web App");
         btnAdd.setAllCaps(false);
-        btnAdd.setTextSize(12f);
+        btnAdd.setTextSize(11.5f);
+        btnAdd.setMinWidth(0);
+        btnAdd.setMinimumWidth(0);
+        btnAdd.setPadding(dp(context, 12), 0, dp(context, 12), 0);
         btnAdd.setBackgroundResource(R.drawable.bg_button_primary);
         btnAdd.setTextColor(0xFFFFFFFF);
+        btnAdd.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, dp(context, 32)));
         header.addView(tvTitle);
         header.addView(btnAdd);
         root.addView(header);
@@ -82,7 +88,7 @@ public class WebAppManagerView {
                 LinearLayout card = new LinearLayout(context);
                 card.setOrientation(LinearLayout.VERTICAL);
                 card.setBackgroundResource(R.drawable.bg_button_subtle);
-                card.setPadding(dp(context, 10), dp(context, 10), dp(context, 10), dp(context, 10));
+                card.setPadding(dp(context, 12), dp(context, 10), dp(context, 12), dp(context, 10));
                 LinearLayout.LayoutParams cLp = new LinearLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
                 cLp.bottomMargin = dp(context, 8);
@@ -90,7 +96,7 @@ public class WebAppManagerView {
 
                 TextView tvName = new TextView(context);
                 tvName.setText(entry.name);
-                tvName.setTextSize(14f);
+                tvName.setTextSize(13.5f);
                 tvName.setTypeface(null, android.graphics.Typeface.BOLD);
                 tvName.setTextColor(context.getResources().getColor(R.color.art_text_primary));
 
@@ -201,7 +207,7 @@ public class WebAppManagerView {
         b.setBackgroundResource(primary ? R.drawable.bg_button_primary : R.drawable.bg_button_subtle);
         b.setTextColor(primary ? 0xFFFFFFFF : context.getResources().getColor(R.color.art_text_primary));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, dp(context, 32));
+                ViewGroup.LayoutParams.WRAP_CONTENT, dp(context, 30));
         lp.setMarginEnd(dp(context, 6));
         b.setLayoutParams(lp);
         return b;

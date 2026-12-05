@@ -6,6 +6,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Build;
@@ -13,12 +14,14 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
+import android.util.DisplayMetrics;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.animation.DecelerateInterpolator;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
@@ -26,6 +29,7 @@ import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.PopupMenu;
+import android.widget.ProgressBar;
 import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -35,6 +39,10 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -58,8 +66,11 @@ import java.io.File;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 public class DesktopActivity extends AppCompatActivity implements
         ArtNotificationListenerService.Listener {
@@ -74,6 +85,9 @@ public class DesktopActivity extends AppCompatActivity implements
     private TaskbarManager taskbarManager;
     private StartMenuManager startMenuManager;
 
+    private View desktopRoot;
+    private View topStatusBar;
+    private View taskbarContainer;
     private ImageView ivWallpaper;
     private FrameLayout desktopGridLayer;
     private FrameLayout windowContainerLayer;
@@ -83,6 +97,12 @@ public class DesktopActivity extends AppCompatActivity implements
     private LinearLayout workspaceBar;
     private LinearLayout altTabOverlay;
     private LinearLayout altTabList;
+
+    private TextView tvTopWorkspace;
+    private TextView tvTopNotifCount;
+    private TextView tvTopStatusClock;
+    private ImageView ivTopWifi;
+    private TextView tvTopBattery;
 
     private RecyclerView rvNotifications;
     private TextView tvNotificationsEmpty;
@@ -94,12 +114,15 @@ public class DesktopActivity extends AppCompatActivity implements
     private DesktopItem pendingCustomIconDesktopItem;
     private SafFolderCallback activeSafCallback;
     private int altTabIndex = 0;
+    private int lastGridW = -1;
+    private int lastGridH = -1;
 
     private final Handler widgetHandler = new Handler(Looper.getMainLooper());
     private final Runnable widgetTicker = new Runnable() {
         @Override
         public void run() {
             refreshSystemWidgets();
+            updateTopStatusBar();
             widgetHandler.postDelayed(this, 10000);
         }
     };
@@ -108,6 +131,7 @@ public class DesktopActivity extends AppCompatActivity implements
         @Override
         public void onReceive(Context context, Intent intent) {
             if (taskbarManager != null) taskbarManager.updateSystemTray();
+            updateTopStatusBar();
         }
     };
 
@@ -178,8 +202,11 @@ public class DesktopActivity extends AppCompatActivity implements
         LocaleHelper.applyLanguage(config);
         ThemeHelper.applyNightMode(config);
         super.onCreate(savedInstanceState);
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         setContentView(R.layout.activity_desktop);
 
+        desktopRoot = findViewById(R.id.desktopRoot);
+        topStatusBar = findViewById(R.id.topStatusBar);
         ivWallpaper = findViewById(R.id.ivWallpaper);
         desktopGridLayer = findViewById(R.id.desktopGridLayer);
         windowContainerLayer = findViewById(R.id.windowContainerLayer);
@@ -190,7 +217,16 @@ public class DesktopActivity extends AppCompatActivity implements
         workspaceBar = findViewById(R.id.workspaceBar);
         altTabOverlay = findViewById(R.id.altTabOverlay);
         altTabList = findViewById(R.id.altTabList);
-        View taskbarContainer = findViewById(R.id.taskbarContainer);
+        taskbarContainer = findViewById(R.id.taskbarContainer);
+
+        tvTopWorkspace = findViewById(R.id.tvTopWorkspace);
+        tvTopNotifCount = findViewById(R.id.tvTopNotifCount);
+        tvTopStatusClock = findViewById(R.id.tvTopStatusClock);
+        ivTopWifi = findViewById(R.id.ivTopWifi);
+        tvTopBattery = findViewById(R.id.tvTopBattery);
+
+        setupWindowInsetsAndResponsiveLayout();
+        setupTopStatusBar();
 
         appManager = new AppManager(this);
         windowManager = new WindowManager(this, windowContainerLayer, snapPreview);
@@ -200,11 +236,19 @@ public class DesktopActivity extends AppCompatActivity implements
 
         taskbarManager = new TaskbarManager(this, taskbarContainer, appManager, windowManager,
                 new TaskbarManager.TaskbarCallback() {
-                    @Override public void onToggleStartMenu() { toggleOverlay(startMenuPanel); }
+                    @Override public void onToggleStartMenu() {
+                        if (startMenuPanel.getVisibility() != View.VISIBLE) {
+                            startMenuManager.openDefault();
+                        }
+                        toggleOverlay(startMenuPanel);
+                    }
                     @Override public void onOpenSearch() {
+                        openStartSearch();
+                    }
+                    @Override public void onOpenAppDrawer() {
+                        startMenuManager.openAllApps();
                         closeAllOverlaysExcept(startMenuPanel);
-                        startMenuPanel.setVisibility(View.VISIBLE);
-                        startMenuManager.focusSearch();
+                        showOverlayAnimated(startMenuPanel);
                     }
                     @Override public void onToggleWorkspaces() {
                         renderWorkspaceBar();
@@ -249,7 +293,7 @@ public class DesktopActivity extends AppCompatActivity implements
                     @Override public void onSearchWeb(String query) {
                         openWebAppFloating("Search: " + query, "https://www.google.com/search?q=" + Uri.encode(query), true);
                     }
-                    @Override public void onCloseStartMenu() { startMenuPanel.setVisibility(View.GONE); }
+                    @Override public void onCloseStartMenu() { hideOverlayAnimated(startMenuPanel); }
                     @Override public void onRestartLauncher() { recreate(); }
                     @Override public void onAppCustomizationChanged() {
                         taskbarManager.refreshTaskbarApps();
@@ -260,10 +304,15 @@ public class DesktopActivity extends AppCompatActivity implements
         setupDesktopInteractions();
         setupQuickSettingsControls();
         setupNotificationsPanel();
+        setupFloatingPanelDragging();
 
         desktopItems.clear();
         desktopItems.addAll(config.loadDesktopItems());
-        renderDesktopItems();
+        deduplicateDesktopItems();
+        desktopGridLayer.post(() -> {
+            applyResponsivePanelSizes();
+            renderDesktopItems();
+        });
 
         appManager.loadInstalledAppsAsync(apps -> {
             startMenuManager.refresh();
@@ -286,18 +335,214 @@ public class DesktopActivity extends AppCompatActivity implements
         });
     }
 
+    private void openStartSearch() {
+        startMenuManager.openDefault();
+        closeAllOverlaysExcept(startMenuPanel);
+        showOverlayAnimated(startMenuPanel);
+        startMenuManager.focusSearch();
+    }
+
+    private void setupWindowInsetsAndResponsiveLayout() {
+        ViewCompat.setOnApplyWindowInsetsListener(desktopRoot, (v, windowInsets) -> {
+            Insets insets = windowInsets.getInsets(
+                    WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+            if (topStatusBar != null) {
+                topStatusBar.setPadding(
+                        dp(12) + insets.left,
+                        dp(4) + insets.top,
+                        dp(12) + insets.right,
+                        dp(4));
+            }
+            if (taskbarContainer != null) {
+                taskbarContainer.setPadding(
+                        dp(6) + insets.left,
+                        0,
+                        dp(6) + insets.right,
+                        insets.bottom);
+            }
+            if (desktopGridLayer != null) {
+                desktopGridLayer.setPadding(
+                        dp(12) + insets.left,
+                        dp(12),
+                        dp(12) + insets.right,
+                        dp(12));
+            }
+            desktopRoot.post(() -> {
+                applyResponsivePanelSizes();
+                if (windowManager != null) windowManager.reclampWindowsToContainer();
+                renderDesktopItems();
+            });
+            return WindowInsetsCompat.CONSUMED;
+        });
+        ViewCompat.requestApplyInsets(desktopRoot);
+
+        desktopGridLayer.addOnLayoutChangeListener((v, left, top, right, bottom, oldL, oldT, oldR, oldB) -> {
+            int w = right - left;
+            int h = bottom - top;
+            if (w > 0 && h > 0 && (w != lastGridW || h != lastGridH)) {
+                lastGridW = w;
+                lastGridH = h;
+                applyResponsivePanelSizes();
+                if (windowManager != null) windowManager.reclampWindowsToContainer();
+                desktopGridLayer.post(this::renderDesktopItems);
+            }
+        });
+    }
+
+    private void setupTopStatusBar() {
+        if (tvTopWorkspace != null) {
+            tvTopWorkspace.setOnClickListener(v -> {
+                renderWorkspaceBar();
+                toggleOverlay(workspaceBar);
+            });
+        }
+        View notifChip = findViewById(R.id.btnTopNotifChip);
+        if (notifChip != null) {
+            notifChip.setOnClickListener(v -> {
+                refreshNotificationsPanel();
+                toggleOverlay(notificationPanel);
+            });
+        }
+        View sysStatus = findViewById(R.id.btnTopSystemStatus);
+        if (sysStatus != null) {
+            sysStatus.setOnClickListener(v -> {
+                refreshQuickSettingsPanel();
+                toggleOverlay(quickSettingsPanel);
+            });
+        }
+        updateTopStatusBar();
+    }
+
+    private void updateTopStatusBar() {
+        if (tvTopWorkspace != null) {
+            tvTopWorkspace.setText("D" + (config.getActiveWorkspace() + 1));
+        }
+        if (tvTopStatusClock != null) {
+            tvTopStatusClock.setText(new SimpleDateFormat("HH:mm · EEE, MMM d", Locale.getDefault()).format(new Date()));
+        }
+        if (tvTopNotifCount != null) {
+            int count = ArtNotificationListenerService.getNotifications().size();
+            tvTopNotifCount.setText(String.valueOf(count));
+        }
+        if (ivTopWifi != null) {
+            boolean wifiOn = SystemTrayHelper.isWifiConnected(this);
+            ivTopWifi.setImageResource(wifiOn ? R.drawable.ic_wifi : R.drawable.ic_wifi_off);
+        }
+        if (tvTopBattery != null) {
+            int bat = SystemTrayHelper.getBatteryLevel(this);
+            boolean chg = SystemTrayHelper.isBatteryCharging(this);
+            tvTopBattery.setText(chg ? (bat + "%+") : (bat + "%"));
+        }
+    }
+
+    private void applyResponsivePanelSizes() {
+        if (desktopRoot == null) return;
+        DisplayMetrics dm = getResources().getDisplayMetrics();
+        int rootW = desktopRoot.getWidth() > 0 ? desktopRoot.getWidth() : dm.widthPixels;
+        int rootH = desktopRoot.getHeight() > 0 ? desktopRoot.getHeight() : dm.heightPixels;
+        int topH = topStatusBar != null ? topStatusBar.getHeight() : dp(34);
+        int barH = taskbarContainer != null ? taskbarContainer.getHeight() : dp(52);
+
+        int availW = Math.max(dp(260), rootW - dp(24));
+        int availH = Math.max(dp(220), rootH - topH - barH - dp(24));
+
+        if (startMenuPanel != null && startMenuPanel.getLayoutParams() != null) {
+            ViewGroup.LayoutParams lp = startMenuPanel.getLayoutParams();
+            lp.width = Math.min(dp(440), availW);
+            lp.height = Math.min(dp(520), availH);
+            startMenuPanel.setLayoutParams(lp);
+            startMenuPanel.setTranslationX(0f);
+            startMenuPanel.setTranslationY(0f);
+        }
+        if (quickSettingsPanel != null && quickSettingsPanel.getLayoutParams() != null) {
+            ViewGroup.LayoutParams lp = quickSettingsPanel.getLayoutParams();
+            lp.width = Math.min(dp(340), availW);
+            quickSettingsPanel.setLayoutParams(lp);
+            quickSettingsPanel.setTranslationX(0f);
+            quickSettingsPanel.setTranslationY(0f);
+        }
+        if (notificationPanel != null && notificationPanel.getLayoutParams() != null) {
+            ViewGroup.LayoutParams lp = notificationPanel.getLayoutParams();
+            lp.width = Math.min(dp(360), availW);
+            lp.height = Math.min(dp(440), availH);
+            notificationPanel.setLayoutParams(lp);
+            notificationPanel.setTranslationX(0f);
+            notificationPanel.setTranslationY(0f);
+        }
+    }
+
+    private void setupFloatingPanelDragging() {
+        bindPanelDrag(startMenuPanel.findViewById(R.id.startMenuDragHeader), startMenuPanel);
+        bindPanelDrag(quickSettingsPanel.findViewById(R.id.quickSettingsDragHeader), quickSettingsPanel);
+        bindPanelDrag(notificationPanel.findViewById(R.id.notificationsDragHeader), notificationPanel);
+    }
+
+    private void bindPanelDrag(View handle, View panel) {
+        if (handle == null || panel == null) return;
+        final float[] startRaw = new float[2];
+        final float[] startTrans = new float[2];
+        handle.setOnTouchListener((v, event) -> {
+            switch (event.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    startRaw[0] = event.getRawX();
+                    startRaw[1] = event.getRawY();
+                    startTrans[0] = panel.getTranslationX();
+                    startTrans[1] = panel.getTranslationY();
+                    return true;
+                case MotionEvent.ACTION_MOVE:
+                    float dx = event.getRawX() - startRaw[0];
+                    float dy = event.getRawY() - startRaw[1];
+                    int minTop = topStatusBar != null ? topStatusBar.getBottom() + dp(4) : dp(36);
+                    int maxBottom = taskbarContainer != null ? taskbarContainer.getTop() - dp(4) : desktopRoot.getHeight() - dp(56);
+                    float nextTx = startTrans[0] + dx;
+                    float nextTy = startTrans[1] + dy;
+
+                    float newLeft = panel.getLeft() + nextTx;
+                    float newRight = panel.getRight() + nextTx;
+                    if (newLeft < dp(8)) nextTx += (dp(8) - newLeft);
+                    if (newRight > desktopRoot.getWidth() - dp(8)) nextTx -= (newRight - (desktopRoot.getWidth() - dp(8)));
+
+                    float newTop = panel.getTop() + nextTy;
+                    float newBottom = panel.getBottom() + nextTy;
+                    if (newTop < minTop) nextTy += (minTop - newTop);
+                    if (newBottom > maxBottom) nextTy -= (newBottom - maxBottom);
+
+                    panel.setTranslationX(nextTx);
+                    panel.setTranslationY(nextTy);
+                    return true;
+            }
+            return false;
+        });
+    }
+
+    @Override
+    public void onConfigurationChanged(@NonNull Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        if (taskbarManager != null) taskbarManager.updateResponsiveDensity();
+        if (startMenuManager != null) startMenuManager.refresh();
+        desktopRoot.post(() -> {
+            applyResponsivePanelSizes();
+            if (windowManager != null) windowManager.reclampWindowsToContainer();
+            renderDesktopItems();
+        });
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
         ThemeHelper.applyWallpaper(this, ivWallpaper, config);
         taskbarManager.applyAlignment();
+        taskbarManager.updateResponsiveDensity();
         taskbarManager.updateWorkspaceIndicator();
         taskbarManager.refreshTaskbarApps();
         taskbarManager.startUpdates();
         startMenuManager.refresh();
         desktopItems.clear();
         desktopItems.addAll(config.loadDesktopItems());
+        deduplicateDesktopItems();
+        applyResponsivePanelSizes();
         renderDesktopItems();
+        updateTopStatusBar();
         widgetHandler.post(widgetTicker);
         ArtNotificationListenerService.addListener(this);
 
@@ -344,6 +589,7 @@ public class DesktopActivity extends AppCompatActivity implements
     public void onNotificationsChanged() {
         runOnUiThread(() -> {
             if (taskbarManager != null) taskbarManager.updateSystemTray();
+            updateTopStatusBar();
             refreshNotificationsPanel();
         });
     }
@@ -390,6 +636,13 @@ public class DesktopActivity extends AppCompatActivity implements
                     public void addWebAppToDesktop(WebAppEntry entry) {
                         if (entry == null) return;
                         int ws = config.getActiveWorkspace();
+                        for (DesktopItem existing : desktopItems) {
+                            if (existing.workspaceIndex == ws && DesktopItem.TYPE_WEB.equals(existing.type)
+                                    && entry.url.equalsIgnoreCase(existing.url)) {
+                                Toast.makeText(DesktopActivity.this, entry.name + " is already on this Desktop", Toast.LENGTH_SHORT).show();
+                                return;
+                            }
+                        }
                         int[] cell = findNextFreeCell(ws);
                         DesktopItem item = DesktopItem.createWeb(entry.name, entry.url, cell[0], cell[1], ws);
                         item.openFloating = entry.openFloating;
@@ -467,6 +720,7 @@ public class DesktopActivity extends AppCompatActivity implements
                             : (config.getActiveWorkspace() - 1 + c) % c;
                     config.setActiveWorkspace(next);
                     taskbarManager.updateWorkspaceIndicator();
+                    updateTopStatusBar();
                     renderDesktopItems();
                     return true;
                 }
@@ -490,7 +744,7 @@ public class DesktopActivity extends AppCompatActivity implements
         menu.getMenu().add(0, 11, 10, R.string.menu_display_settings);
         menu.setOnMenuItemClickListener(item -> {
             int ws = config.getActiveWorkspace();
-            int[] free = findNextFreeCell(ws);
+            int[] free;
             switch (item.getItemId()) {
                 case 1:
                     promptCreateFolder(ws);
@@ -502,16 +756,19 @@ public class DesktopActivity extends AppCompatActivity implements
                     promptCreateWebAppShortcut(ws);
                     break;
                 case 4:
+                    free = findNextFreeWidgetBlock(ws, 3, 2);
                     desktopItems.add(DesktopItem.createSystemWidget(free[0], free[1], ws));
                     config.saveDesktopItems(desktopItems);
                     renderDesktopItems();
                     break;
                 case 5:
+                    free = findNextFreeWidgetBlock(ws, 3, 2);
                     desktopItems.add(DesktopItem.createNoteWidget("Tap to write a quick note…", free[0], free[1], ws));
                     config.saveDesktopItems(desktopItems);
                     renderDesktopItems();
                     break;
                 case 6:
+                    free = findNextFreeWidgetBlock(ws, 3, 2);
                     desktopItems.add(DesktopItem.createToolsWidget(free[0], free[1], ws));
                     config.saveDesktopItems(desktopItems);
                     renderDesktopItems();
@@ -618,7 +875,17 @@ public class DesktopActivity extends AppCompatActivity implements
     }
 
     public void addAppShortcutToDesktop(AppEntry app) {
+        if (app == null) return;
         int ws = config.getActiveWorkspace();
+        String targetKey = app.isBuiltin
+                ? ("builtin:" + app.builtinKey)
+                : ("app:" + app.packageName + "/" + app.activityName);
+        for (DesktopItem existing : desktopItems) {
+            if (existing.workspaceIndex == ws && targetKey.equals(existing.getShortcutDedupeKey())) {
+                Toast.makeText(this, app.label + " is already on this Desktop", Toast.LENGTH_SHORT).show();
+                return;
+            }
+        }
         int[] cell = findNextFreeCell(ws);
         DesktopItem item = app.isBuiltin
                 ? DesktopItem.createBuiltin(app.label, app.builtinKey, cell[0], cell[1], ws)
@@ -628,23 +895,184 @@ public class DesktopActivity extends AppCompatActivity implements
         renderDesktopItems();
     }
 
-    private int[] findNextFreeCell(int workspace) {
-        for (int col = 0; col < 10; col++) {
-            for (int row = 0; row < 5; row++) {
-                boolean occupied = false;
-                for (DesktopItem item : desktopItems) {
-                    if (item.workspaceIndex == workspace && item.gridCol == col && item.gridRow == row) {
-                        occupied = true;
-                        break;
-                    }
+    private void deduplicateDesktopItems() {
+        Set<String> seenKeys = new HashSet<>();
+        boolean changed = false;
+        Iterator<DesktopItem> it = desktopItems.iterator();
+        while (it.hasNext()) {
+            DesktopItem item = it.next();
+            String key = item.getShortcutDedupeKey();
+            if (key != null && (item.title == null || !item.title.endsWith(" - Copy"))) {
+                String scoped = item.workspaceIndex + ":" + key;
+                if (seenKeys.contains(scoped)) {
+                    it.remove();
+                    changed = true;
+                } else {
+                    seenKeys.add(scoped);
                 }
-                if (!occupied) return new int[]{col, row};
+            }
+        }
+        if (changed) {
+            config.saveDesktopItems(desktopItems);
+        }
+    }
+
+    private int[] computeGridMetrics(int cellW, int cellH) {
+        DisplayMetrics dm = getResources().getDisplayMetrics();
+        int padH = desktopGridLayer.getPaddingLeft() + desktopGridLayer.getPaddingRight();
+        int padV = desktopGridLayer.getPaddingTop() + desktopGridLayer.getPaddingBottom();
+        int gridW = desktopGridLayer.getWidth() > 0 ? (desktopGridLayer.getWidth() - padH) : Math.max(cellW * 3, dm.widthPixels - dp(24));
+        int gridH = desktopGridLayer.getHeight() > 0 ? (desktopGridLayer.getHeight() - padV) : Math.max(cellH * 4, dm.heightPixels - dp(120));
+        int cols = Math.max(3, gridW / cellW);
+        int rows = Math.max(4, gridH / cellH);
+        return new int[]{cols, rows, gridW, gridH};
+    }
+
+    private boolean[][] buildOccupancyMap(int workspace, int cols, int rows, DesktopItem ignoreItem) {
+        boolean[][] occupied = new boolean[cols][rows];
+        for (DesktopItem item : desktopItems) {
+            if (item.workspaceIndex != workspace || item == ignoreItem) continue;
+            int spanC = item.getEffectiveColSpan(cols);
+            int spanR = item.getEffectiveRowSpan(rows);
+            int startC = Math.max(0, Math.min(cols - spanC, item.gridCol));
+            int startR = Math.max(0, Math.min(rows - spanR, item.gridRow));
+            markBlock(occupied, startC, startR, spanC, spanR);
+        }
+        return occupied;
+    }
+
+    private boolean isBlockFree(boolean[][] occupied, int col, int row, int spanC, int spanR) {
+        int cols = occupied.length;
+        int rows = occupied[0].length;
+        if (col < 0 || row < 0 || col + spanC > cols || row + spanR > rows) return false;
+        for (int c = col; c < col + spanC; c++) {
+            for (int r = row; r < row + spanR; r++) {
+                if (occupied[c][r]) return false;
+            }
+        }
+        return true;
+    }
+
+    private void markBlock(boolean[][] occupied, int col, int row, int spanC, int spanR) {
+        int cols = occupied.length;
+        int rows = occupied[0].length;
+        for (int c = Math.max(0, col); c < Math.min(cols, col + spanC); c++) {
+            for (int r = Math.max(0, row); r < Math.min(rows, row + spanR); r++) {
+                occupied[c][r] = true;
+            }
+        }
+    }
+
+    private int[] findNextFreeCell(int workspace) {
+        int cellW = DisplayProfileHelper.getScaledCellWidthPx(this, config);
+        int cellH = DisplayProfileHelper.getScaledCellHeightPx(this, config);
+        int[] m = computeGridMetrics(cellW, cellH);
+        boolean[][] occupied = buildOccupancyMap(workspace, m[0], m[1], null);
+        for (int col = 0; col < m[0]; col++) {
+            for (int row = 0; row < m[1]; row++) {
+                if (!occupied[col][row]) return new int[]{col, row};
             }
         }
         return new int[]{0, 0};
     }
 
+    private int[] findNextFreeWidgetBlock(int workspace, int reqSpanC, int reqSpanR) {
+        int cellW = DisplayProfileHelper.getScaledCellWidthPx(this, config);
+        int cellH = DisplayProfileHelper.getScaledCellHeightPx(this, config);
+        int[] m = computeGridMetrics(cellW, cellH);
+        int cols = m[0];
+        int rows = m[1];
+        int spanC = Math.min(cols, Math.max(2, reqSpanC));
+        int spanR = Math.min(rows, Math.max(2, reqSpanR));
+        boolean[][] occupied = buildOccupancyMap(workspace, cols, rows, null);
+
+        for (int c = Math.max(0, cols - spanC); c >= 0; c--) {
+            for (int r = 0; r <= rows - spanR; r++) {
+                if (isBlockFree(occupied, c, r, spanC, spanR)) return new int[]{c, r};
+            }
+        }
+        for (int c = 0; c <= cols - 2; c++) {
+            for (int r = 0; r <= rows - 2; r++) {
+                if (isBlockFree(occupied, c, r, 2, 2)) return new int[]{c, r};
+            }
+        }
+        return new int[]{0, 0};
+    }
+
+    private void resolveWorkspaceGridCollisions(int ws, int cols, int rows) {
+        boolean[][] occupied = new boolean[cols][rows];
+        boolean adjusted = false;
+
+        // First reserve widgets
+        for (DesktopItem item : desktopItems) {
+            if (item.workspaceIndex != ws || !item.isWidget()) continue;
+            int spanC = item.getEffectiveColSpan(cols);
+            int spanR = item.getEffectiveRowSpan(rows);
+            int clampedC = Math.max(0, Math.min(cols - spanC, item.gridCol));
+            int clampedR = Math.max(0, Math.min(rows - spanR, item.gridRow));
+            if (clampedC != item.gridCol || clampedR != item.gridRow) {
+                item.gridCol = clampedC;
+                item.gridRow = clampedR;
+                adjusted = true;
+            }
+            if (isBlockFree(occupied, item.gridCol, item.gridRow, spanC, spanR)) {
+                markBlock(occupied, item.gridCol, item.gridRow, spanC, spanR);
+            } else {
+                boolean placed = false;
+                for (int c = 0; c <= cols - spanC && !placed; c++) {
+                    for (int r = 0; r <= rows - spanR; r++) {
+                        if (isBlockFree(occupied, c, r, spanC, spanR)) {
+                            item.gridCol = c;
+                            item.gridRow = r;
+                            markBlock(occupied, c, r, spanC, spanR);
+                            placed = true;
+                            adjusted = true;
+                            break;
+                        }
+                    }
+                }
+                if (!placed) {
+                    markBlock(occupied, item.gridCol, item.gridRow, spanC, spanR);
+                }
+            }
+        }
+
+        // Next place icons/folders/web shortcuts column-major without overlap
+        for (DesktopItem item : desktopItems) {
+            if (item.workspaceIndex != ws || item.isWidget()) continue;
+            int clampedC = Math.max(0, Math.min(cols - 1, item.gridCol));
+            int clampedR = Math.max(0, Math.min(rows - 1, item.gridRow));
+            if (clampedC != item.gridCol || clampedR != item.gridRow) {
+                item.gridCol = clampedC;
+                item.gridRow = clampedR;
+                adjusted = true;
+            }
+            if (!occupied[item.gridCol][item.gridRow]) {
+                occupied[item.gridCol][item.gridRow] = true;
+            } else {
+                boolean placed = false;
+                for (int c = 0; c < cols && !placed; c++) {
+                    for (int r = 0; r < rows; r++) {
+                        if (!occupied[c][r]) {
+                            item.gridCol = c;
+                            item.gridRow = r;
+                            occupied[c][r] = true;
+                            placed = true;
+                            adjusted = true;
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+
+        if (adjusted) {
+            config.saveDesktopItems(desktopItems);
+        }
+    }
+
     private void renderDesktopItems() {
+        if (desktopGridLayer == null) return;
         desktopGridLayer.removeAllViews();
         int ws = config.getActiveWorkspace();
         int cellW = DisplayProfileHelper.getScaledCellWidthPx(this, config);
@@ -652,11 +1080,16 @@ public class DesktopActivity extends AppCompatActivity implements
         int iconPx = DisplayProfileHelper.getScaledIconSizePx(this, config);
         float labelSp = DisplayProfileHelper.getScaledLabelSp(this, config);
 
+        int[] gridMetrics = computeGridMetrics(cellW, cellH);
+        int cols = gridMetrics[0];
+        int rows = gridMetrics[1];
+        resolveWorkspaceGridCollisions(ws, cols, rows);
+
         for (DesktopItem item : desktopItems) {
             if (item.workspaceIndex != ws) continue;
             if (DesktopItem.TYPE_WIDGET_SYSTEM.equals(item.type)) {
                 View widgetView = LayoutInflater.from(this).inflate(R.layout.item_widget_system, desktopGridLayer, false);
-                placeWidgetOnGrid(widgetView, item, cellW, cellH);
+                placeWidgetOnGrid(widgetView, item, cellW, cellH, cols, rows);
                 desktopGridLayer.addView(widgetView);
                 continue;
             }
@@ -664,7 +1097,7 @@ public class DesktopActivity extends AppCompatActivity implements
                 View noteView = LayoutInflater.from(this).inflate(R.layout.item_widget_note, desktopGridLayer, false);
                 TextView tvNote = noteView.findViewById(R.id.tvStickyNoteContent);
                 tvNote.setText(item.noteText != null && !item.noteText.isEmpty() ? item.noteText : "Tap to edit note…");
-                placeWidgetOnGrid(noteView, item, cellW, cellH);
+                placeWidgetOnGrid(noteView, item, cellW, cellH, cols, rows);
                 noteView.setOnClickListener(v -> promptEditStickyNote(item, tvNote));
                 desktopGridLayer.addView(noteView);
                 continue;
@@ -672,10 +1105,10 @@ public class DesktopActivity extends AppCompatActivity implements
             if (DesktopItem.TYPE_WIDGET_TOOLS.equals(item.type)) {
                 View toolsView = LayoutInflater.from(this).inflate(R.layout.item_widget_tools, desktopGridLayer, false);
                 toolsView.findViewById(R.id.btnWidgetFiles).setOnClickListener(v -> launchBuiltInApp("file_manager", null));
-                toolsView.findViewById(R.id.btnWidgetWebApps).setOnClickListener(v -> launchBuiltInApp("webapp_manager", null));
-                toolsView.findViewById(R.id.btnWidgetSysInfo).setOnClickListener(v -> launchBuiltInApp("system_info", null));
+                toolsView.findViewById(R.id.btnWidgetBrowser).setOnClickListener(v -> launchBuiltInApp("browser", null));
                 toolsView.findViewById(R.id.btnWidgetSettings).setOnClickListener(v -> launchBuiltInApp("settings", null));
-                placeWidgetOnGrid(toolsView, item, cellW, cellH);
+                toolsView.findViewById(R.id.btnWidgetSearch).setOnClickListener(v -> openStartSearch());
+                placeWidgetOnGrid(toolsView, item, cellW, cellH, cols, rows);
                 desktopGridLayer.addView(toolsView);
                 continue;
             }
@@ -704,7 +1137,7 @@ public class DesktopActivity extends AppCompatActivity implements
             lp.topMargin = item.gridRow * cellH;
             iconView.setLayoutParams(lp);
 
-            bindDraggableGridItem(iconView, item, cellW, cellH);
+            bindDraggableGridItem(iconView, item, cellW, cellH, cols, rows);
             iconView.setOnClickListener(v -> {
                 closeAllOverlaysExcept(null);
                 selectedDesktopItem = item;
@@ -730,13 +1163,19 @@ public class DesktopActivity extends AppCompatActivity implements
         refreshSystemWidgets();
     }
 
-    private void placeWidgetOnGrid(View widgetView, DesktopItem item, int cellW, int cellH) {
+    private void placeWidgetOnGrid(View widgetView, DesktopItem item, int cellW, int cellH, int cols, int rows) {
+        int spanC = item.getEffectiveColSpan(cols);
+        int spanR = item.getEffectiveRowSpan(rows);
+        int widgetW = Math.max(dp(168), spanC * cellW - dp(8));
+        int maxWidgetH = Math.max(dp(120), spanR * cellH - dp(8));
+
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.leftMargin = item.gridCol * cellW;
-        lp.topMargin = item.gridRow * cellH;
+                widgetW, DesktopItem.TYPE_WIDGET_NOTE.equals(item.type) ? maxWidgetH : ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.leftMargin = item.gridCol * cellW + dp(4);
+        lp.topMargin = item.gridRow * cellH + dp(4);
         widgetView.setLayoutParams(lp);
-        bindDraggableGridItem(widgetView, item, cellW, cellH);
+
+        bindDraggableGridItem(widgetView, item, cellW, cellH, cols, rows);
         widgetView.setOnLongClickListener(v -> {
             showShortcutContextMenu(v, item);
             return true;
@@ -805,10 +1244,13 @@ public class DesktopActivity extends AppCompatActivity implements
         }
     }
 
-    private void bindDraggableGridItem(View view, DesktopItem item, int cellW, int cellH) {
+    private void bindDraggableGridItem(View view, DesktopItem item, int cellW, int cellH, int cols, int rows) {
         final float[] downPos = new float[2];
         final int[] startMargin = new int[2];
         final boolean[] dragging = new boolean[]{false};
+        int spanC = item.getEffectiveColSpan(cols);
+        int spanR = item.getEffectiveRowSpan(rows);
+
         view.setOnTouchListener((v, event) -> {
             FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) v.getLayoutParams();
             switch (event.getActionMasked()) {
@@ -824,28 +1266,89 @@ public class DesktopActivity extends AppCompatActivity implements
                     float dy = event.getRawY() - downPos[1];
                     if (Math.abs(dx) > 18 || Math.abs(dy) > 18) {
                         dragging[0] = true;
-                        lp.leftMargin = Math.max(0, startMargin[0] + (int) dx);
-                        lp.topMargin = Math.max(0, startMargin[1] + (int) dy);
+                        int gridInnerW = Math.max(cellW, desktopGridLayer.getWidth()
+                                - desktopGridLayer.getPaddingLeft() - desktopGridLayer.getPaddingRight());
+                        int gridInnerH = Math.max(cellH, desktopGridLayer.getHeight()
+                                - desktopGridLayer.getPaddingTop() - desktopGridLayer.getPaddingBottom());
+                        int viewW = v.getWidth() > 0 ? v.getWidth() : cellW * spanC;
+                        int viewH = v.getHeight() > 0 ? v.getHeight() : cellH * spanR;
+                        int maxLeft = Math.max(0, gridInnerW - viewW);
+                        int maxTop = Math.max(0, gridInnerH - viewH);
+                        lp.leftMargin = Math.max(0, Math.min(maxLeft, startMargin[0] + (int) dx));
+                        lp.topMargin = Math.max(0, Math.min(maxTop, startMargin[1] + (int) dy));
                         v.setLayoutParams(lp);
                         return true;
                     }
                     return false;
                 case MotionEvent.ACTION_UP:
                     if (dragging[0]) {
-                        int maxCols = Math.max(1, (desktopGridLayer.getWidth() / cellW) - 1);
-                        int maxRows = Math.max(1, (desktopGridLayer.getHeight() / cellH) - 1);
-                        item.gridCol = Math.max(0, Math.min(maxCols, Math.round(lp.leftMargin / (float) cellW)));
-                        item.gridRow = Math.max(0, Math.min(maxRows, Math.round(lp.topMargin / (float) cellH)));
-                        lp.leftMargin = item.gridCol * cellW;
-                        lp.topMargin = item.gridRow * cellH;
-                        v.setLayoutParams(lp);
+                        int maxCol = Math.max(0, cols - spanC);
+                        int maxRow = Math.max(0, rows - spanR);
+                        int targetCol = Math.max(0, Math.min(maxCol, Math.round(lp.leftMargin / (float) cellW)));
+                        int targetRow = Math.max(0, Math.min(maxRow, Math.round(lp.topMargin / (float) cellH)));
+
+                        int ws = item.workspaceIndex;
+                        boolean[][] occupied = buildOccupancyMap(ws, cols, rows, item);
+                        if (isBlockFree(occupied, targetCol, targetRow, spanC, spanR)) {
+                            item.gridCol = targetCol;
+                            item.gridRow = targetRow;
+                        } else if (!item.isWidget()) {
+                            // Swap if dropped onto another 1x1 shortcut, otherwise snap to nearest free cell
+                            DesktopItem occupant = findShortcutAt(ws, targetCol, targetRow, item);
+                            if (occupant != null && !occupant.isWidget()) {
+                                occupant.gridCol = item.gridCol;
+                                occupant.gridRow = item.gridRow;
+                                item.gridCol = targetCol;
+                                item.gridRow = targetRow;
+                            } else {
+                                int[] free = findNearestFreeCell(occupied, targetCol, targetRow, spanC, spanR);
+                                item.gridCol = free[0];
+                                item.gridRow = free[1];
+                            }
+                        } else {
+                            int[] free = findNearestFreeCell(occupied, targetCol, targetRow, spanC, spanR);
+                            item.gridCol = free[0];
+                            item.gridRow = free[1];
+                        }
                         config.saveDesktopItems(desktopItems);
+                        renderDesktopItems();
                         return true;
                     }
                     return false;
             }
             return false;
         });
+    }
+
+    private DesktopItem findShortcutAt(int ws, int col, int row, DesktopItem exclude) {
+        for (DesktopItem d : desktopItems) {
+            if (d.workspaceIndex == ws && d != exclude && !d.isWidget()
+                    && d.gridCol == col && d.gridRow == row) {
+                return d;
+            }
+        }
+        return null;
+    }
+
+    private int[] findNearestFreeCell(boolean[][] occupied, int targetCol, int targetRow, int spanC, int spanR) {
+        int cols = occupied.length;
+        int rows = occupied[0].length;
+        int bestC = Math.max(0, Math.min(cols - spanC, targetCol));
+        int bestR = Math.max(0, Math.min(rows - spanR, targetRow));
+        int bestDist = Integer.MAX_VALUE;
+        for (int c = 0; c <= cols - spanC; c++) {
+            for (int r = 0; r <= rows - spanR; r++) {
+                if (isBlockFree(occupied, c, r, spanC, spanR)) {
+                    int dist = Math.abs(c - targetCol) + Math.abs(r - targetRow);
+                    if (dist < bestDist) {
+                        bestDist = dist;
+                        bestC = c;
+                        bestR = r;
+                    }
+                }
+            }
+        }
+        return new int[]{bestC, bestR};
     }
 
     private void openDesktopItem(DesktopItem item) {
@@ -968,20 +1471,28 @@ public class DesktopActivity extends AppCompatActivity implements
 
     private void showShortcutContextMenu(View anchor, DesktopItem item) {
         PopupMenu menu = new PopupMenu(this, anchor);
-        menu.getMenu().add(0, 1, 0, R.string.open);
-        if (DesktopItem.TYPE_WEB.equals(item.type)) {
-            menu.getMenu().add(0, 8, 1, "Open in Full Browser");
-        }
-        menu.getMenu().add(0, 2, 2, R.string.rename);
-        menu.getMenu().add(0, 3, 3, "Copy Shortcut (Ctrl+C)");
-        menu.getMenu().add(0, 4, 4, "Change Icon");
-        if (item.customIconUri != null && !item.customIconUri.isEmpty()) {
-            menu.getMenu().add(0, 9, 5, "Reset Default Icon");
-        }
-        menu.getMenu().add(0, 5, 6, "Delete Shortcut");
-        if (DesktopItem.TYPE_APP.equals(item.type)) {
-            menu.getMenu().add(0, 6, 7, "App Info");
-            menu.getMenu().add(0, 7, 8, "Uninstall App");
+        if (item.isWidget()) {
+            menu.getMenu().add(0, 10, 0, "Resize Widget…");
+            if (DesktopItem.TYPE_WIDGET_NOTE.equals(item.type)) {
+                menu.getMenu().add(0, 11, 1, "Edit Note");
+            }
+            menu.getMenu().add(0, 5, 2, "Remove Widget");
+        } else {
+            menu.getMenu().add(0, 1, 0, R.string.open);
+            if (DesktopItem.TYPE_WEB.equals(item.type)) {
+                menu.getMenu().add(0, 8, 1, "Open in Full Browser");
+            }
+            menu.getMenu().add(0, 2, 2, R.string.rename);
+            menu.getMenu().add(0, 3, 3, "Copy Shortcut (Ctrl+C)");
+            menu.getMenu().add(0, 4, 4, "Change Icon");
+            if (item.customIconUri != null && !item.customIconUri.isEmpty()) {
+                menu.getMenu().add(0, 9, 5, "Reset Default Icon");
+            }
+            menu.getMenu().add(0, 5, 6, "Delete Shortcut");
+            if (DesktopItem.TYPE_APP.equals(item.type)) {
+                menu.getMenu().add(0, 6, 7, "App Info");
+                menu.getMenu().add(0, 7, 8, "Uninstall App");
+            }
         }
         menu.setOnMenuItemClickListener(mi -> {
             switch (mi.getItemId()) {
@@ -1021,10 +1532,30 @@ public class DesktopActivity extends AppCompatActivity implements
                     config.saveDesktopItems(desktopItems);
                     renderDesktopItems();
                     break;
+                case 10:
+                    promptResizeWidget(item);
+                    break;
+                case 11:
+                    renderDesktopItems();
+                    break;
             }
             return true;
         });
         menu.show();
+    }
+
+    private void promptResizeWidget(DesktopItem widget) {
+        String[] labels = new String[]{"Compact (2x2)", "Standard (3x2)", "Wide (4x2)", "Tall (3x3)"};
+        int[][] spans = new int[][]{{2, 2}, {3, 2}, {4, 2}, {3, 3}};
+        new AlertDialog.Builder(this)
+                .setTitle("Resize " + widget.title)
+                .setItems(labels, (d, which) -> {
+                    widget.spanCols = spans[which][0];
+                    widget.spanRows = spans[which][1];
+                    config.saveDesktopItems(desktopItems);
+                    renderDesktopItems();
+                })
+                .show();
     }
 
     private void promptRenameDesktopItem(DesktopItem item) {
@@ -1052,19 +1583,34 @@ public class DesktopActivity extends AppCompatActivity implements
             if (tvClock != null) {
                 TextView tvDate = child.findViewById(R.id.tvWidgetDate);
                 TextView tvRam = child.findViewById(R.id.tvWidgetRam);
+                ProgressBar pbRam = child.findViewById(R.id.pbWidgetRam);
                 TextView tvStorage = child.findViewById(R.id.tvWidgetStorage);
                 TextView tvBattery = child.findViewById(R.id.tvWidgetBattery);
+                TextView tvDevice = child.findViewById(R.id.tvWidgetDevice);
                 Date now = new Date();
                 tvClock.setText(new SimpleDateFormat("HH:mm", Locale.getDefault()).format(now));
                 tvDate.setText(new SimpleDateFormat("EEEE, MMM d", Locale.getDefault()).format(now));
                 tvRam.setText(SystemTrayHelper.getRamSummary(this));
+                if (pbRam != null) {
+                    pbRam.setProgress(SystemTrayHelper.getRamUsagePercent(this));
+                }
                 tvStorage.setText(SystemTrayHelper.getStorageSummary());
-                tvBattery.setText("Battery: " + SystemTrayHelper.getBatteryLevel(this) + "%");
+                int bat = SystemTrayHelper.getBatteryLevel(this);
+                boolean chg = SystemTrayHelper.isBatteryCharging(this);
+                tvBattery.setText(chg ? (bat + "%+") : (bat + "%"));
+                if (tvDevice != null) {
+                    tvDevice.setText(Build.MANUFACTURER + " " + Build.MODEL);
+                }
             }
         }
     }
 
     private void setupQuickSettingsControls() {
+        View btnClose = quickSettingsPanel.findViewById(R.id.btnCloseQuickSettings);
+        if (btnClose != null) {
+            btnClose.setOnClickListener(v -> hideOverlayAnimated(quickSettingsPanel));
+        }
+
         View tileWifi = quickSettingsPanel.findViewById(R.id.tileWifi);
         View tileBt = quickSettingsPanel.findViewById(R.id.tileBluetooth);
         View tileTheme = quickSettingsPanel.findViewById(R.id.tileThemeMode);
@@ -1141,9 +1687,16 @@ public class DesktopActivity extends AppCompatActivity implements
         rvNotifications.setLayoutManager(new LinearLayoutManager(this));
         rvNotifications.setAdapter(notificationAdapter);
 
+        View btnClose = notificationPanel.findViewById(R.id.btnCloseNotifications);
+        if (btnClose != null) {
+            btnClose.setOnClickListener(v -> hideOverlayAnimated(notificationPanel));
+        }
+
         notificationPanel.findViewById(R.id.btnClearNotifications).setOnClickListener(v -> {
             ArtNotificationListenerService.clearAllNotifications();
             refreshNotificationsPanel();
+            updateTopStatusBar();
+            if (taskbarManager != null) taskbarManager.updateSystemTray();
         });
         notificationPanel.findViewById(R.id.btnEnableNotificationAccess).setOnClickListener(v -> {
             SystemTrayHelper.openAndroidSettings(this, "android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS");
@@ -1174,8 +1727,9 @@ public class DesktopActivity extends AppCompatActivity implements
             btn.setLayoutParams(lp);
             btn.setOnClickListener(v -> {
                 config.setActiveWorkspace(idx);
-                workspaceBar.setVisibility(View.GONE);
+                hideOverlayAnimated(workspaceBar);
                 taskbarManager.updateWorkspaceIndicator();
+                updateTopStatusBar();
                 renderDesktopItems();
             });
             btn.setOnLongClickListener(v -> {
@@ -1194,6 +1748,7 @@ public class DesktopActivity extends AppCompatActivity implements
             config.setWorkspaceCount(count + 1);
             config.setActiveWorkspace(count);
             taskbarManager.updateWorkspaceIndicator();
+            updateTopStatusBar();
             renderWorkspaceBar();
             renderDesktopItems();
         });
@@ -1228,6 +1783,7 @@ public class DesktopActivity extends AppCompatActivity implements
                         config.setWorkspaceCount(count - 1);
                         config.setActiveWorkspace(Math.max(0, Math.min(config.getActiveWorkspace(), count - 2)));
                         taskbarManager.updateWorkspaceIndicator();
+                        updateTopStatusBar();
                         renderWorkspaceBar();
                         renderDesktopItems();
                     }
@@ -1315,21 +1871,67 @@ public class DesktopActivity extends AppCompatActivity implements
                 .show();
     }
 
+    private void showOverlayAnimated(View target) {
+        if (target == null) return;
+        target.animate().cancel();
+        target.setTranslationX(0f);
+        if (config.isReduceAnimations() || config.isLowRamMode(this)) {
+            target.setAlpha(1f);
+            target.setTranslationY(0f);
+            target.setVisibility(View.VISIBLE);
+            return;
+        }
+        target.setAlpha(0f);
+        target.setTranslationY(dp(12));
+        target.setVisibility(View.VISIBLE);
+        target.animate()
+                .alpha(1f)
+                .translationY(0f)
+                .setDuration(160)
+                .setInterpolator(new DecelerateInterpolator())
+                .start();
+    }
+
+    private void hideOverlayAnimated(View target) {
+        if (target == null || target.getVisibility() != View.VISIBLE) return;
+        target.animate().cancel();
+        if (config.isReduceAnimations() || config.isLowRamMode(this)) {
+            target.setVisibility(View.GONE);
+            target.setAlpha(1f);
+            target.setTranslationY(0f);
+            return;
+        }
+        target.animate()
+                .alpha(0f)
+                .translationY(dp(10))
+                .setDuration(110)
+                .withEndAction(() -> {
+                    target.setVisibility(View.GONE);
+                    target.setAlpha(1f);
+                    target.setTranslationY(0f);
+                })
+                .start();
+    }
+
     private void toggleOverlay(View target) {
         boolean show = target.getVisibility() != View.VISIBLE;
         closeAllOverlaysExcept(show ? target : null);
-        target.setVisibility(show ? View.VISIBLE : View.GONE);
-        if (show && target == startMenuPanel) {
-            startMenuManager.refresh();
+        if (show) {
+            if (target == startMenuPanel) {
+                startMenuManager.refresh();
+            }
+            showOverlayAnimated(target);
+        } else {
+            hideOverlayAnimated(target);
         }
     }
 
     private void closeAllOverlaysExcept(View keep) {
-        if (keep != startMenuPanel) startMenuPanel.setVisibility(View.GONE);
-        if (keep != quickSettingsPanel) quickSettingsPanel.setVisibility(View.GONE);
-        if (keep != notificationPanel) notificationPanel.setVisibility(View.GONE);
-        if (keep != workspaceBar) workspaceBar.setVisibility(View.GONE);
-        if (keep != altTabOverlay) altTabOverlay.setVisibility(View.GONE);
+        if (keep != startMenuPanel) hideOverlayAnimated(startMenuPanel);
+        if (keep != quickSettingsPanel) hideOverlayAnimated(quickSettingsPanel);
+        if (keep != notificationPanel) hideOverlayAnimated(notificationPanel);
+        if (keep != workspaceBar) hideOverlayAnimated(workspaceBar);
+        if (keep != altTabOverlay) hideOverlayAnimated(altTabOverlay);
     }
 
     private boolean anyOverlayVisible() {
@@ -1391,15 +1993,14 @@ public class DesktopActivity extends AppCompatActivity implements
                 }
             }
             if (event.isCtrlPressed() && code == KeyEvent.KEYCODE_SPACE) {
-                closeAllOverlaysExcept(startMenuPanel);
-                startMenuPanel.setVisibility(View.VISIBLE);
-                startMenuManager.focusSearch();
+                openStartSearch();
                 return true;
             }
             if (event.isCtrlPressed() && code == KeyEvent.KEYCODE_DPAD_RIGHT) {
                 int next = (config.getActiveWorkspace() + 1) % config.getWorkspaceCount();
                 config.setActiveWorkspace(next);
                 taskbarManager.updateWorkspaceIndicator();
+                updateTopStatusBar();
                 renderDesktopItems();
                 return true;
             }
@@ -1408,6 +2009,7 @@ public class DesktopActivity extends AppCompatActivity implements
                 int prev = (config.getActiveWorkspace() - 1 + c) % c;
                 config.setActiveWorkspace(prev);
                 taskbarManager.updateWorkspaceIndicator();
+                updateTopStatusBar();
                 renderDesktopItems();
                 return true;
             }
@@ -1423,7 +2025,7 @@ public class DesktopActivity extends AppCompatActivity implements
                 if (!wins.isEmpty() && altTabIndex < wins.size()) {
                     windowManager.focusWindow(wins.get(altTabIndex));
                 }
-                altTabOverlay.setVisibility(View.GONE);
+                hideOverlayAnimated(altTabOverlay);
                 return true;
             }
         }
@@ -1472,7 +2074,7 @@ public class DesktopActivity extends AppCompatActivity implements
 
             itemRow.setOnClickListener(v -> {
                 windowManager.focusWindow(w);
-                altTabOverlay.setVisibility(View.GONE);
+                hideOverlayAnimated(altTabOverlay);
             });
             altTabList.addView(itemRow);
         }

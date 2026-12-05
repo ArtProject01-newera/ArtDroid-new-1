@@ -31,9 +31,12 @@ public class SystemInfoView {
 
         LinearLayout root = new LinearLayout(context);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dp(context, 14), dp(context, 14), dp(context, 14), dp(context, 14));
+        root.setBackgroundColor(context.getResources().getColor(R.color.art_window_bg));
+        root.setPadding(dp(context, 12), dp(context, 12), dp(context, 12), dp(context, 12));
 
         ScrollView scroll = new ScrollView(context);
+        scroll.setBackgroundResource(R.drawable.bg_button_subtle);
+        scroll.setPadding(dp(context, 12), dp(context, 10), dp(context, 12), dp(context, 10));
         LinearLayout.LayoutParams sLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
         scroll.setLayoutParams(sLp);
@@ -41,7 +44,7 @@ public class SystemInfoView {
         TextView tvInfo = new TextView(context);
         tvInfo.setTextSize(12.5f);
         tvInfo.setTextColor(context.getResources().getColor(R.color.art_text_primary));
-        tvInfo.setLineSpacing(dp(context, 4), 1.05f);
+        tvInfo.setLineSpacing(dp(context, 4), 1.08f);
         scroll.addView(tvInfo);
         root.addView(scroll);
 
@@ -56,20 +59,28 @@ public class SystemInfoView {
         Button btnRefresh = new Button(context);
         btnRefresh.setText("Refresh");
         btnRefresh.setAllCaps(false);
+        btnRefresh.setTextSize(12f);
+        btnRefresh.setMinWidth(0);
+        btnRefresh.setMinimumWidth(0);
+        btnRefresh.setPadding(dp(context, 14), 0, dp(context, 14), 0);
         btnRefresh.setBackgroundResource(R.drawable.bg_button_subtle);
         btnRefresh.setTextColor(context.getResources().getColor(R.color.art_text_primary));
         LinearLayout.LayoutParams rLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, dp(context, 36));
+                ViewGroup.LayoutParams.WRAP_CONTENT, dp(context, 34));
         rLp.setMarginEnd(dp(context, 8));
         btnRefresh.setLayoutParams(rLp);
 
         Button btnCopy = new Button(context);
         btnCopy.setText("Copy Info");
         btnCopy.setAllCaps(false);
+        btnCopy.setTextSize(12f);
+        btnCopy.setMinWidth(0);
+        btnCopy.setMinimumWidth(0);
+        btnCopy.setPadding(dp(context, 14), 0, dp(context, 14), 0);
         btnCopy.setBackgroundResource(R.drawable.bg_button_primary);
         btnCopy.setTextColor(0xFFFFFFFF);
         btnCopy.setLayoutParams(new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, dp(context, 36)));
+                ViewGroup.LayoutParams.WRAP_CONTENT, dp(context, 34)));
 
         actions.addView(btnRefresh);
         actions.addView(btnCopy);

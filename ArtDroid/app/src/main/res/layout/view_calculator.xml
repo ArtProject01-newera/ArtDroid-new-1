@@ -4,30 +4,40 @@
     android:layout_height="match_parent"
     android:background="@color/art_window_bg"
     android:orientation="vertical"
-    android:padding="12dp">
+    android:padding="@dimen/space_md">
 
-    <TextView
-        android:id="@+id/tvCalcExpression"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="end"
-        android:singleLine="true"
-        android:text=""
-        android:textColor="@color/art_text_secondary"
-        android:textSize="14sp" />
+        android:layout_marginBottom="@dimen/space_sm"
+        android:background="@drawable/bg_button_subtle"
+        android:orientation="vertical"
+        android:paddingHorizontal="@dimen/space_md"
+        android:paddingVertical="@dimen/space_sm">
 
-    <TextView
-        android:id="@+id/tvCalcDisplay"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:layout_marginBottom="10dp"
-        android:gravity="end"
-        android:singleLine="true"
-        android:text="0"
-        android:textColor="@color/art_text_primary"
-        android:textSize="32sp"
-        android:textStyle="bold" />
+        <TextView
+            android:id="@+id/tvCalcExpression"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="end"
+            android:singleLine="true"
+            android:text=""
+            android:textColor="@color/art_text_secondary"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/tvCalcDisplay"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:ellipsize="start"
+            android:gravity="end"
+            android:singleLine="true"
+            android:text="0"
+            android:textColor="@color/art_text_primary"
+            android:textSize="30sp"
+            android:textStyle="bold" />
+    </LinearLayout>
 
     <GridLayout
         android:id="@+id/calcGrid"

@@ -3,6 +3,7 @@ package com.alfadesk.artdroid;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.LayoutInflater;
@@ -60,6 +61,8 @@ public class StartMenuManager {
     private final RecyclerView rvRecommended;
     private final RecyclerView rvAllApps;
     private final TextView tvUserName;
+    private final TextView tvUserSubtitle;
+    private final TextView tvFooterInfo;
 
     private boolean showingAllApps = false;
     private final AppGridAdapter pinnedAdapter;
@@ -81,8 +84,11 @@ public class StartMenuManager {
         this.rvRecommended = rootView.findViewById(R.id.rvStartRecommended);
         this.rvAllApps = rootView.findViewById(R.id.rvStartAllApps);
         this.tvUserName = rootView.findViewById(R.id.tvStartUserName);
+        this.tvUserSubtitle = rootView.findViewById(R.id.tvStartUserSubtitle);
+        this.tvFooterInfo = rootView.findViewById(R.id.tvStartFooterInfo);
 
         View btnProfile = rootView.findViewById(R.id.btnStartProfile);
+        ImageButton btnClose = rootView.findViewById(R.id.btnCloseStartMenu);
         ImageButton btnSettings = rootView.findViewById(R.id.btnStartSettings);
         ImageButton btnPower = rootView.findViewById(R.id.btnStartPower);
 
@@ -90,10 +96,11 @@ public class StartMenuManager {
         this.allAppsAdapter = new AppGridAdapter();
         this.recommendedAdapter = new RecommendedAdapter();
 
-        rvPinned.setLayoutManager(new GridLayoutManager(context, 4));
+        int spans = computeGridSpanCount();
+        rvPinned.setLayoutManager(new GridLayoutManager(context, spans));
         rvPinned.setAdapter(pinnedAdapter);
 
-        rvAllApps.setLayoutManager(new GridLayoutManager(context, 4));
+        rvAllApps.setLayoutManager(new GridLayoutManager(context, spans));
         rvAllApps.setAdapter(allAppsAdapter);
 
         rvRecommended.setLayoutManager(new LinearLayoutManager(context));
@@ -103,6 +110,10 @@ public class StartMenuManager {
             showingAllApps = !showingAllApps;
             updateViewMode();
         });
+
+        if (btnClose != null) {
+            btnClose.setOnClickListener(v -> callback.onCloseStartMenu());
+        }
 
         etSearch.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
@@ -146,20 +157,57 @@ public class StartMenuManager {
         refresh();
     }
 
+    private int computeGridSpanCount() {
+        Configuration cfg = context.getResources().getConfiguration();
+        return cfg.screenWidthDp >= 600 ? 5 : 4;
+    }
+
     public void focusSearch() {
         etSearch.requestFocus();
     }
 
+    public void openDefault() {
+        showingAllApps = false;
+        if (!etSearch.getText().toString().isEmpty()) {
+            etSearch.setText("");
+        }
+        refresh();
+    }
+
+    public void openAllApps() {
+        showingAllApps = true;
+        if (!etSearch.getText().toString().isEmpty()) {
+            etSearch.setText("");
+        }
+        refresh();
+    }
+
     public void refresh() {
         tvUserName.setText(config.getUserName());
+        if (tvUserSubtitle != null) {
+            boolean isDefault = SystemTrayHelper.isArtDroidDefaultLauncher(context);
+            tvUserSubtitle.setText(isDefault ? "Default Desktop Launcher" : "ArtDroid Workspace");
+        }
+        int spans = computeGridSpanCount();
+        if (rvPinned.getLayoutManager() instanceof GridLayoutManager) {
+            ((GridLayoutManager) rvPinned.getLayoutManager()).setSpanCount(spans);
+        }
+        if (rvAllApps.getLayoutManager() instanceof GridLayoutManager) {
+            ((GridLayoutManager) rvAllApps.getLayoutManager()).setSpanCount(spans);
+        }
+
         List<AppEntry> pinned = new ArrayList<>();
         for (String key : config.getPinnedApps()) {
             AppEntry app = appManager.findByKey(key);
             if (app != null) pinned.add(app);
         }
+        List<AppEntry> all = appManager.getCachedApps();
         pinnedAdapter.submitList(pinned);
-        allAppsAdapter.submitList(appManager.getCachedApps());
+        allAppsAdapter.submitList(all);
         recommendedAdapter.refresh();
+        if (tvFooterInfo != null) {
+            tvFooterInfo.setText(all.size() + " apps · " + pinned.size() + " pinned");
+        }
         updateViewMode();
     }
 

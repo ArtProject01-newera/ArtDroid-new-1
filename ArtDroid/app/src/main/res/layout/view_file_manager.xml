@@ -5,22 +5,23 @@
     android:background="@color/art_window_bg"
     android:orientation="vertical">
 
-    <!-- Top File Toolbar -->
+    <!-- Top File Navigation Toolbar -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="44dp"
+        android:layout_height="40dp"
         android:background="@color/art_surface_card"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingHorizontal="8dp">
+        android:paddingHorizontal="@dimen/space_sm">
 
         <ImageButton
             android:id="@+id/btnFmUp"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="Up"
-            android:padding="6dp"
+            android:padding="5dp"
+            android:scaleType="fitCenter"
             android:src="@drawable/ic_back" />
 
         <TextView
@@ -36,23 +37,10 @@
             android:textSize="12sp"
             android:textStyle="bold" />
 
-        <EditText
-            android:id="@+id/etFmSearch"
-            android:layout_width="130dp"
-            android:layout_height="30dp"
-            android:background="@drawable/bg_search_box"
-            android:hint="Search files"
-            android:paddingHorizontal="10dp"
-            android:singleLine="true"
-            android:textColor="@color/art_text_primary"
-            android:textColorHint="@color/art_text_secondary"
-            android:textSize="11sp" />
-
         <Button
             android:id="@+id/btnFmNewFolder"
             android:layout_width="wrap_content"
-            android:layout_height="30dp"
-            android:layout_marginStart="6dp"
+            android:layout_height="28dp"
             android:background="@drawable/bg_button_subtle"
             android:minWidth="0dp"
             android:paddingHorizontal="8dp"
@@ -65,7 +53,7 @@
         <Button
             android:id="@+id/btnFmPaste"
             android:layout_width="wrap_content"
-            android:layout_height="30dp"
+            android:layout_height="28dp"
             android:layout_marginStart="4dp"
             android:background="@drawable/bg_button_primary"
             android:minWidth="0dp"
@@ -79,14 +67,43 @@
 
         <ImageButton
             android:id="@+id/btnFmToggleView"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
             android:layout_marginStart="4dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="Toggle Grid/List"
-            android:padding="6dp"
+            android:padding="5dp"
+            android:scaleType="fitCenter"
             android:src="@drawable/ic_grid" />
     </LinearLayout>
+
+    <!-- Search Strip -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="38dp"
+        android:background="@color/art_surface_card"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/space_sm"
+        android:paddingBottom="6dp">
+
+        <EditText
+            android:id="@+id/etFmSearch"
+            android:layout_width="match_parent"
+            android:layout_height="30dp"
+            android:background="@drawable/bg_search_box"
+            android:hint="Search files in current directory…"
+            android:paddingHorizontal="12dp"
+            android:singleLine="true"
+            android:textColor="@color/art_text_primary"
+            android:textColorHint="@color/art_text_secondary"
+            android:textSize="11.5sp" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/art_divider" />
 
     <!-- Main Split: Sidebar Categories + File Grid/List -->
     <LinearLayout
@@ -96,9 +113,10 @@
         android:orientation="horizontal">
 
         <ScrollView
-            android:layout_width="136dp"
+            android:layout_width="108dp"
             android:layout_height="match_parent"
-            android:background="@color/art_surface">
+            android:background="@color/art_surface"
+            android:scrollbars="none">
 
             <LinearLayout
                 android:id="@+id/fmSidebar"
@@ -110,97 +128,120 @@
                 <TextView
                     android:id="@+id/fmCatInternal"
                     android:layout_width="match_parent"
-                    android:layout_height="34dp"
+                    android:layout_height="32dp"
                     android:background="?attr/selectableItemBackground"
+                    android:ellipsize="end"
                     android:gravity="center_vertical"
-                    android:paddingHorizontal="8dp"
-                    android:text="Internal Storage"
+                    android:paddingHorizontal="6dp"
+                    android:singleLine="true"
+                    android:text="Internal"
                     android:textColor="@color/art_text_primary"
-                    android:textSize="12sp" />
+                    android:textSize="11.5sp" />
 
                 <TextView
                     android:id="@+id/fmCatDownloads"
                     android:layout_width="match_parent"
-                    android:layout_height="34dp"
+                    android:layout_height="32dp"
                     android:background="?attr/selectableItemBackground"
+                    android:ellipsize="end"
                     android:gravity="center_vertical"
-                    android:paddingHorizontal="8dp"
+                    android:paddingHorizontal="6dp"
+                    android:singleLine="true"
                     android:text="Downloads"
                     android:textColor="@color/art_text_primary"
-                    android:textSize="12sp" />
+                    android:textSize="11.5sp" />
 
                 <TextView
                     android:id="@+id/fmCatDocuments"
                     android:layout_width="match_parent"
-                    android:layout_height="34dp"
+                    android:layout_height="32dp"
                     android:background="?attr/selectableItemBackground"
+                    android:ellipsize="end"
                     android:gravity="center_vertical"
-                    android:paddingHorizontal="8dp"
+                    android:paddingHorizontal="6dp"
+                    android:singleLine="true"
                     android:text="Documents"
                     android:textColor="@color/art_text_primary"
-                    android:textSize="12sp" />
+                    android:textSize="11.5sp" />
 
                 <TextView
                     android:id="@+id/fmCatPictures"
                     android:layout_width="match_parent"
-                    android:layout_height="34dp"
+                    android:layout_height="32dp"
                     android:background="?attr/selectableItemBackground"
+                    android:ellipsize="end"
                     android:gravity="center_vertical"
-                    android:paddingHorizontal="8dp"
+                    android:paddingHorizontal="6dp"
+                    android:singleLine="true"
                     android:text="Pictures"
                     android:textColor="@color/art_text_primary"
-                    android:textSize="12sp" />
+                    android:textSize="11.5sp" />
 
                 <TextView
                     android:id="@+id/fmCatMusic"
                     android:layout_width="match_parent"
-                    android:layout_height="34dp"
+                    android:layout_height="32dp"
                     android:background="?attr/selectableItemBackground"
+                    android:ellipsize="end"
                     android:gravity="center_vertical"
-                    android:paddingHorizontal="8dp"
+                    android:paddingHorizontal="6dp"
+                    android:singleLine="true"
                     android:text="Music"
                     android:textColor="@color/art_text_primary"
-                    android:textSize="12sp" />
+                    android:textSize="11.5sp" />
 
                 <TextView
                     android:id="@+id/fmCatVideos"
                     android:layout_width="match_parent"
-                    android:layout_height="34dp"
+                    android:layout_height="32dp"
                     android:background="?attr/selectableItemBackground"
+                    android:ellipsize="end"
                     android:gravity="center_vertical"
-                    android:paddingHorizontal="8dp"
+                    android:paddingHorizontal="6dp"
+                    android:singleLine="true"
                     android:text="Videos"
                     android:textColor="@color/art_text_primary"
-                    android:textSize="12sp" />
+                    android:textSize="11.5sp" />
 
                 <TextView
                     android:id="@+id/fmCatApks"
                     android:layout_width="match_parent"
-                    android:layout_height="34dp"
+                    android:layout_height="32dp"
                     android:background="?attr/selectableItemBackground"
+                    android:ellipsize="end"
                     android:gravity="center_vertical"
-                    android:paddingHorizontal="8dp"
+                    android:paddingHorizontal="6dp"
+                    android:singleLine="true"
                     android:text="APK Files"
                     android:textColor="@color/art_text_primary"
-                    android:textSize="12sp" />
+                    android:textSize="11.5sp" />
 
                 <Button
                     android:id="@+id/btnFmPickSaf"
                     android:layout_width="match_parent"
-                    android:layout_height="34dp"
+                    android:layout_height="32dp"
                     android:layout_marginTop="8dp"
                     android:background="@drawable/bg_button_subtle"
-                    android:text="Open SAF Folder"
+                    android:minWidth="0dp"
+                    android:paddingHorizontal="6dp"
+                    android:paddingVertical="0dp"
+                    android:text="Open SAF"
                     android:textAllCaps="false"
                     android:textColor="@color/art_accent"
                     android:textSize="11sp" />
             </LinearLayout>
         </ScrollView>
 
+        <View
+            android:layout_width="1dp"
+            android:layout_height="match_parent"
+            android:background="@color/art_divider" />
+
         <FrameLayout
             android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:layout_weight="1">
+            android:layout_weight="1"
+            android:padding="@dimen/space_xs">
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/rvFmFiles"

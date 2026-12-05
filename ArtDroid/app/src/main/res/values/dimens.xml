@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="taskbar_height">48dp</dimen>
+    <dimen name="desktop_icon_size_small">40dp</dimen>
+    <dimen name="desktop_icon_size_medium">52dp</dimen>
+    <dimen name="desktop_icon_size_large">64dp</dimen>
+    <dimen name="desktop_cell_width">88dp</dimen>
+    <dimen name="desktop_cell_height">96dp</dimen>
+    <dimen name="panel_corner_radius">14dp</dimen>
+    <dimen name="window_corner_radius">12dp</dimen>
+    <dimen name="window_titlebar_height">38dp</dimen>
+</resources>

@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/art_window_bg"
+    android:orientation="vertical"
+    android:padding="14dp">
+
+    <!-- Mode Tabs -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/btnClockTabWorld"
+            android:layout_width="0dp"
+            android:layout_height="34dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_button_primary"
+            android:text="Clock"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF"
+            android:textSize="12sp" />
+
+        <Button
+            android:id="@+id/btnClockTabStopwatch"
+            android:layout_width="0dp"
+            android:layout_height="34dp"
+            android:layout_marginStart="6dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_button_subtle"
+            android:text="Stopwatch"
+            android:textAllCaps="false"
+            android:textColor="@color/art_text_primary"
+            android:textSize="12sp" />
+
+        <Button
+            android:id="@+id/btnClockTabTimer"
+            android:layout_width="0dp"
+            android:layout_height="34dp"
+            android:layout_marginStart="6dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_button_subtle"
+            android:text="Timer"
+            android:textAllCaps="false"
+            android:textColor="@color/art_text_primary"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <!-- Clock Display -->
+    <LinearLayout
+        android:id="@+id/clockPaneMain"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tvClockBigTime"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="12:00:00"
+            android:textColor="@color/art_text_primary"
+            android:textSize="38sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvClockBigDate"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="Saturday, Dec 5, 2026"
+            android:textColor="@color/art_text_secondary"
+            android:textSize="14sp" />
+    </LinearLayout>
+
+    <!-- Stopwatch / Timer Controls -->
+    <LinearLayout
+        android:id="@+id/clockPaneControls"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <EditText
+            android:id="@+id/etTimerSeconds"
+            android:layout_width="160dp"
+            android:layout_height="38dp"
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/bg_search_box"
+            android:gravity="center"
+            android:hint="Seconds (e.g. 60)"
+            android:inputType="number"
+            android:text="60"
+            android:textColor="@color/art_text_primary"
+            android:textSize="13sp"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnClockStartPause"
+                android:layout_width="100dp"
+                android:layout_height="38dp"
+                android:background="@drawable/bg_button_primary"
+                android:text="Start"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFF" />
+
+            <Button
+                android:id="@+id/btnClockReset"
+                android:layout_width="100dp"
+                android:layout_height="38dp"
+                android:layout_marginStart="10dp"
+                android:background="@drawable/bg_button_subtle"
+                android:text="Reset"
+                android:textAllCaps="false"
+                android:textColor="@color/art_text_primary" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

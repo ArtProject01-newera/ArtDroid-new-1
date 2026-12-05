@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/art_window_bg"
+    android:orientation="vertical"
+    android:padding="12dp">
+
+    <TextView
+        android:id="@+id/tvCalcExpression"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="end"
+        android:singleLine="true"
+        android:text=""
+        android:textColor="@color/art_text_secondary"
+        android:textSize="14sp" />
+
+    <TextView
+        android:id="@+id/tvCalcDisplay"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:layout_marginBottom="10dp"
+        android:gravity="end"
+        android:singleLine="true"
+        android:text="0"
+        android:textColor="@color/art_text_primary"
+        android:textSize="32sp"
+        android:textStyle="bold" />
+
+    <GridLayout
+        android:id="@+id/calcGrid"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:columnCount="4"
+        android:rowCount="5" />
+</LinearLayout>

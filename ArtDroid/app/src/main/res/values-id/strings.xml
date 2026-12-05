@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ArtDroid Launcher</string>
+    <string name="developer_name">ArtProject · AlfaDesk Team</string>
+    <string name="notification_service_label">Jembatan Notifikasi ArtDroid</string>
+    <string name="start_menu_search_hint">Ketik di sini untuk mencari aplikasi, file, dan web…</string>
+    <string name="taskbar_search_hint">Cari</string>
+    <string name="desktop_default_user">Pengguna ArtDroid</string>
+    <string name="start_pinned">Disematkan</string>
+    <string name="start_recommended">Rekomendasi &amp; Terbaru</string>
+    <string name="start_all_apps">Semua Aplikasi</string>
+    <string name="start_back">Kembali</string>
+    <string name="quick_settings_title">Pengaturan Cepat</string>
+    <string name="notifications_title">Pusat Notifikasi</string>
+    <string name="notifications_clear">Hapus semua</string>
+    <string name="notifications_enable_access">Aktifkan Akses Notifikasi Android</string>
+    <string name="set_default_launcher">Jadikan Launcher Default</string>
+    <string name="power_menu_title">Daya &amp; Sesi</string>
+    <string name="browser_home_url">https://www.google.com</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Batal</string>
+    <string name="save">Simpan</string>
+    <string name="delete">Hapus</string>
+    <string name="rename">Ubah Nama</string>
+    <string name="open">Buka</string>
+
+    <string name="settings_title">Pengaturan ArtDroid</string>
+    <string name="settings_language">Bahasa</string>
+    <string name="settings_display_profile">Profil Tampilan &amp; Skala</string>
+    <string name="settings_accent_color">Warna Aksen</string>
+    <string name="settings_backup_export">Ekspor Cadangan (.json)</string>
+    <string name="settings_backup_import">Impor Cadangan (.json)</string>
+    <string name="default_launcher_active">ArtDroid saat ini aktif sebagai Home launcher default.</string>
+    <string name="default_launcher_inactive">ArtDroid belum dijadikan Home launcher default.</string>
+    <string name="system_info_title">Informasi Sistem</string>
+    <string name="window_switcher_title">Pengalih Jendela</string>
+    <string name="no_open_windows">Tidak ada jendela terbuka</string>
+
+    <string name="menu_new_folder">Folder Baru</string>
+    <string name="menu_new_text_doc">Dokumen Teks Baru</string>
+    <string name="menu_new_webapp">Pintasan Web App Baru</string>
+    <string name="menu_add_widget_system">Tambah Widget Monitor Sistem</string>
+    <string name="menu_add_widget_note">Tambah Widget Sticky Note</string>
+    <string name="menu_add_widget_tools">Tambah Widget Quick Tools</string>
+    <string name="menu_paste_shortcut">Tempel Pintasan</string>
+    <string name="menu_refresh_desktop">Segarkan Desktop</string>
+    <string name="menu_personalize">Personalisasi</string>
+    <string name="menu_system_info">Informasi Sistem</string>
+    <string name="menu_display_settings">Pengaturan Layar</string>
+</resources>

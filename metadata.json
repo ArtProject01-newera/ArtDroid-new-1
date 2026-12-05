@@ -1,0 +1,6 @@
+{
+  "name": "ArtDroid PC Launcher",
+  "description": "Native Android Java Windows 11-style PC Desktop Launcher (com.alfadesk.artdroid) with full source repository and GitHub Actions APK builder.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_window_frame"
+    android:elevation="10dp">
+
+    <!-- Window Titlebar (Draggable) -->
+    <LinearLayout
+        android:id="@+id/windowTitleBar"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/window_titlebar_height"
+        android:background="@drawable/bg_window_titlebar"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="10dp">
+
+        <ImageView
+            android:id="@+id/ivWindowIcon"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:src="@drawable/ic_file_manager"
+            android:contentDescription="Window Icon" />
+
+        <TextView
+            android:id="@+id/tvWindowTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:singleLine="true"
+            android:text="Window"
+            android:textColor="@color/art_text_primary"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <ImageButton
+            android:id="@+id/btnWindowSnapLeft"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Snap Left"
+            android:padding="6dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_snap_left" />
+
+        <ImageButton
+            android:id="@+id/btnWindowSnapRight"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Snap Right"
+            android:padding="6dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_snap_right" />
+
+        <ImageButton
+            android:id="@+id/btnWindowMinimize"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Minimize"
+            android:padding="6dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_minimize" />
+
+        <ImageButton
+            android:id="@+id/btnWindowMaximize"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Maximize"
+            android:padding="6dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_maximize" />
+
+        <ImageButton
+            android:id="@+id/btnWindowClose"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Close"
+            android:padding="6dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_close" />
+    </LinearLayout>
+
+    <!-- App Content Body -->
+    <FrameLayout
+        android:id="@+id/windowContentContainer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_below="@id/windowTitleBar"
+        android:background="@color/art_window_bg" />
+
+    <!-- Bottom-Right Resize Grip -->
+    <View
+        android:id="@+id/windowResizeGrip"
+        android:layout_width="22dp"
+        android:layout_height="22dp"
+        android:layout_alignParentEnd="true"
+        android:layout_alignParentBottom="true"
+        android:background="#33888888" />
+</RelativeLayout>

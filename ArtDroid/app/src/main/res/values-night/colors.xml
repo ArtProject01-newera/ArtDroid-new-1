@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="art_accent">#60CDFF</color>
+    <color name="art_accent_light">#99E0FF</color>
+    <color name="art_surface">#161B22</color>
+    <color name="art_surface_acrylic">#E61C232E</color>
+    <color name="art_surface_card">#222A36</color>
+    <color name="art_surface_elevated">#2A3444</color>
+    <color name="art_taskbar_bg">#E0121822</color>
+    <color name="art_border">#2AFFFFFF</color>
+    <color name="art_text_primary">#F3F4F6</color>
+    <color name="art_text_secondary">#9CA3AF</color>
+    <color name="art_text_on_desktop">#FFFFFF</color>
+    <color name="art_window_bg">#1B222D</color>
+    <color name="art_window_titlebar">#232C3A</color>
+    <color name="art_danger">#EF4444</color>
+    <color name="art_success">#22C55E</color>
+    <color name="art_warning">#F59E0B</color>
+</resources>

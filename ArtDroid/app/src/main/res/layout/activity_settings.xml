@@ -1,0 +1,588 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/art_surface"
+    android:orientation="vertical">
+
+    <!-- Settings Header -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:background="@color/art_window_titlebar"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="16dp">
+
+        <ImageButton
+            android:id="@+id/btnSettingsBack"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Back"
+            android:padding="6dp"
+            android:src="@drawable/ic_back" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:text="@string/settings_title"
+            android:textColor="@color/art_text_primary"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="20dp">
+
+            <!-- Default Launcher Section -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Launcher Integration"
+                android:textColor="@color/art_accent"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvDefaultLauncherStatus"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="@string/default_launcher_inactive"
+                android:textColor="@color/art_text_secondary"
+                android:textSize="12sp" />
+
+            <Button
+                android:id="@+id/btnSetDefaultLauncher"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_button_primary"
+                android:text="@string/set_default_launcher"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFF" />
+
+            <Button
+                android:id="@+id/btnOpenSystemInfo"
+                android:layout_width="match_parent"
+                android:layout_height="40dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_button_subtle"
+                android:text="@string/menu_system_info"
+                android:textAllCaps="false"
+                android:textColor="@color/art_text_primary" />
+
+            <!-- Multi-Language -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="@string/settings_language"
+                android:textColor="@color/art_accent"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <RadioGroup
+                android:id="@+id/rgLanguage"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+
+                <RadioButton
+                    android:id="@+id/rbLangSystem"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="System"
+                    android:textColor="@color/art_text_primary" />
+
+                <RadioButton
+                    android:id="@+id/rbLangEnglish"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:text="English"
+                    android:textColor="@color/art_text_primary" />
+
+                <RadioButton
+                    android:id="@+id/rbLangIndonesian"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:text="Bahasa Indonesia"
+                    android:textColor="@color/art_text_primary" />
+            </RadioGroup>
+
+            <!-- Display Profiles & Scaling -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="@string/settings_display_profile"
+                android:textColor="@color/art_accent"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <RadioGroup
+                android:id="@+id/rgDisplayProfile"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="vertical">
+
+                <RadioButton
+                    android:id="@+id/rbProfileAuto"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Auto (Detect Phone / Tablet)"
+                    android:textColor="@color/art_text_primary" />
+
+                <RadioButton
+                    android:id="@+id/rbProfileCompact"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Phone Compact (0.86x)"
+                    android:textColor="@color/art_text_primary" />
+
+                <RadioButton
+                    android:id="@+id/rbProfilePhone"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Phone Standard (1.0x)"
+                    android:textColor="@color/art_text_primary" />
+
+                <RadioButton
+                    android:id="@+id/rbProfileTablet"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Tablet HD (1.12x)"
+                    android:textColor="@color/art_text_primary" />
+
+                <RadioButton
+                    android:id="@+id/rbProfileDesktop"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Desktop PC / External Display (1.22x)"
+                    android:textColor="@color/art_text_primary" />
+            </RadioGroup>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tvScaleValue"
+                    android:layout_width="110dp"
+                    android:layout_height="wrap_content"
+                    android:text="Scale: 100%"
+                    android:textColor="@color/art_text_primary"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <SeekBar
+                    android:id="@+id/sbDisplayScale"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:max="65" />
+            </LinearLayout>
+
+            <!-- Theme & Wallpaper -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="Theme &amp; Appearance"
+                android:textColor="@color/art_accent"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <RadioGroup
+                android:id="@+id/rgThemeMode"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+
+                <RadioButton
+                    android:id="@+id/rbThemeSystem"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="System"
+                    android:textColor="@color/art_text_primary" />
+
+                <RadioButton
+                    android:id="@+id/rbThemeLight"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp"
+                    android:text="Light Mode"
+                    android:textColor="@color/art_text_primary" />
+
+                <RadioButton
+                    android:id="@+id/rbThemeDark"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp"
+                    android:text="Dark Mode"
+                    android:textColor="@color/art_text_primary" />
+            </RadioGroup>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="Wallpaper"
+                android:textColor="@color/art_text_primary"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btnWallBloom"
+                    android:layout_width="0dp"
+                    android:layout_height="38dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_button_subtle"
+                    android:text="Bloom"
+                    android:textAllCaps="false"
+                    android:textColor="@color/art_text_primary"
+                    android:textSize="11sp" />
+
+                <Button
+                    android:id="@+id/btnWallMidnight"
+                    android:layout_width="0dp"
+                    android:layout_height="38dp"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_button_subtle"
+                    android:text="Midnight"
+                    android:textAllCaps="false"
+                    android:textColor="@color/art_text_primary"
+                    android:textSize="11sp" />
+
+                <Button
+                    android:id="@+id/btnWallSunrise"
+                    android:layout_width="0dp"
+                    android:layout_height="38dp"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_button_subtle"
+                    android:text="Sunrise"
+                    android:textAllCaps="false"
+                    android:textColor="@color/art_text_primary"
+                    android:textSize="11sp" />
+
+                <Button
+                    android:id="@+id/btnWallEmerald"
+                    android:layout_width="0dp"
+                    android:layout_height="38dp"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_button_subtle"
+                    android:text="Emerald"
+                    android:textAllCaps="false"
+                    android:textColor="@color/art_text_primary"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/btnPickCustomWallpaper"
+                android:layout_width="match_parent"
+                android:layout_height="40dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_button_subtle"
+                android:text="Choose Custom Wallpaper Image…"
+                android:textAllCaps="false"
+                android:textColor="@color/art_text_primary" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/settings_accent_color"
+                android:textColor="@color/art_text_primary"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btnAccentBlue"
+                    android:layout_width="0dp"
+                    android:layout_height="36dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_button_subtle"
+                    android:text="Blue"
+                    android:textAllCaps="false"
+                    android:textColor="#0078D4"
+                    android:textSize="11sp" />
+
+                <Button
+                    android:id="@+id/btnAccentIndigo"
+                    android:layout_width="0dp"
+                    android:layout_height="36dp"
+                    android:layout_marginStart="4dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_button_subtle"
+                    android:text="Indigo"
+                    android:textAllCaps="false"
+                    android:textColor="#6366F1"
+                    android:textSize="11sp" />
+
+                <Button
+                    android:id="@+id/btnAccentEmerald"
+                    android:layout_width="0dp"
+                    android:layout_height="36dp"
+                    android:layout_marginStart="4dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_button_subtle"
+                    android:text="Emerald"
+                    android:textAllCaps="false"
+                    android:textColor="#10B981"
+                    android:textSize="11sp" />
+
+                <Button
+                    android:id="@+id/btnAccentCrimson"
+                    android:layout_width="0dp"
+                    android:layout_height="36dp"
+                    android:layout_marginStart="4dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_button_subtle"
+                    android:text="Crimson"
+                    android:textAllCaps="false"
+                    android:textColor="#DC2626"
+                    android:textSize="11sp" />
+
+                <Button
+                    android:id="@+id/btnAccentAmber"
+                    android:layout_width="0dp"
+                    android:layout_height="36dp"
+                    android:layout_marginStart="4dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_button_subtle"
+                    android:text="Amber"
+                    android:textAllCaps="false"
+                    android:textColor="#D97706"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <!-- Desktop & Taskbar -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="Desktop &amp; Taskbar Customization"
+                android:textColor="@color/art_accent"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Desktop Icon Size"
+                android:textColor="@color/art_text_primary"
+                android:textSize="12sp" />
+
+            <RadioGroup
+                android:id="@+id/rgIconSize"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <RadioButton
+                    android:id="@+id/rbIconSmall"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Small"
+                    android:textColor="@color/art_text_primary" />
+
+                <RadioButton
+                    android:id="@+id/rbIconMedium"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp"
+                    android:text="Medium"
+                    android:textColor="@color/art_text_primary" />
+
+                <RadioButton
+                    android:id="@+id/rbIconLarge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp"
+                    android:text="Large"
+                    android:textColor="@color/art_text_primary" />
+            </RadioGroup>
+
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/swTaskbarCenter"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:text="Center Taskbar Icons (Windows 11 Style)"
+                android:textColor="@color/art_text_primary" />
+
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/swReduceAnimations"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:text="Reduce Animations"
+                android:textColor="@color/art_text_primary" />
+
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/swLowRamMode"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:text="Low RAM Optimization Mode"
+                android:textColor="@color/art_text_primary" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="Profile Display Name"
+                android:textColor="@color/art_text_primary"
+                android:textSize="12sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:orientation="horizontal">
+
+                <EditText
+                    android:id="@+id/etProfileName"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_search_box"
+                    android:paddingHorizontal="12dp"
+                    android:singleLine="true"
+                    android:textColor="@color/art_text_primary"
+                    android:textSize="13sp" />
+
+                <Button
+                    android:id="@+id/btnSaveProfileName"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/bg_button_primary"
+                    android:text="Save"
+                    android:textAllCaps="false"
+                    android:textColor="#FFFFFF" />
+            </LinearLayout>
+
+            <!-- Backup & Restore -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="Configuration Backup &amp; Cache"
+                android:textColor="@color/art_accent"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btnBackupConfig"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_button_subtle"
+                    android:text="Save Layout Backup"
+                    android:textAllCaps="false"
+                    android:textColor="@color/art_text_primary"
+                    android:textSize="12sp" />
+
+                <Button
+                    android:id="@+id/btnRestoreConfig"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_button_subtle"
+                    android:text="Restore Backup"
+                    android:textAllCaps="false"
+                    android:textColor="@color/art_text_primary"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btnExportJsonBackup"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_button_primary"
+                    android:text="@string/settings_backup_export"
+                    android:textAllCaps="false"
+                    android:textColor="#FFFFFF"
+                    android:textSize="12sp" />
+
+                <Button
+                    android:id="@+id/btnImportJsonBackup"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_button_subtle"
+                    android:text="@string/settings_backup_import"
+                    android:textAllCaps="false"
+                    android:textColor="@color/art_text_primary"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/btnClearCache"
+                android:layout_width="match_parent"
+                android:layout_height="40dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_button_subtle"
+                android:text="Clear Icon &amp; App Cache"
+                android:textAllCaps="false"
+                android:textColor="@color/art_text_primary" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:gravity="center"
+                android:text="ArtDroid PC Launcher v1.0.0 · AlfaDesk Team (ArtProject)"
+                android:textColor="@color/art_text_secondary"
+                android:textSize="12sp" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ArtDroid Launcher</string>
+    <string name="developer_name">ArtProject · AlfaDesk Team</string>
+    <string name="notification_service_label">ArtDroid Notification Bridge</string>
+    <string name="start_menu_search_hint">Type here to search apps, files, and web…</string>
+    <string name="taskbar_search_hint">Search</string>
+    <string name="desktop_default_user">ArtDroid User</string>
+    <string name="start_pinned">Pinned</string>
+    <string name="start_recommended">Recommended &amp; Recent</string>
+    <string name="start_all_apps">All Apps</string>
+    <string name="start_back">Back</string>
+    <string name="quick_settings_title">Quick Settings</string>
+    <string name="notifications_title">Notification Center</string>
+    <string name="notifications_clear">Clear all</string>
+    <string name="notifications_enable_access">Enable Android Notification Access</string>
+    <string name="set_default_launcher">Set as Default Launcher</string>
+    <string name="power_menu_title">Power &amp; Session</string>
+    <string name="browser_home_url">https://www.google.com</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+    <string name="delete">Delete</string>
+    <string name="rename">Rename</string>
+    <string name="open">Open</string>
+
+    <string name="settings_title">ArtDroid Settings</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_display_profile">Display Profile &amp; Scaling</string>
+    <string name="settings_accent_color">Accent Color</string>
+    <string name="settings_backup_export">Export Backup (.json)</string>
+    <string name="settings_backup_import">Import Backup (.json)</string>
+    <string name="default_launcher_active">ArtDroid is currently your default Home launcher.</string>
+    <string name="default_launcher_inactive">ArtDroid is not set as your default Home launcher.</string>
+    <string name="system_info_title">System Information</string>
+    <string name="window_switcher_title">Window Switcher</string>
+    <string name="no_open_windows">No open windows</string>
+
+    <string name="menu_new_folder">New Folder</string>
+    <string name="menu_new_text_doc">New Text Document</string>
+    <string name="menu_new_webapp">New Web App Shortcut</string>
+    <string name="menu_add_widget_system">Add System Monitor Widget</string>
+    <string name="menu_add_widget_note">Add Sticky Note Widget</string>
+    <string name="menu_add_widget_tools">Add Quick Tools Widget</string>
+    <string name="menu_paste_shortcut">Paste Shortcut</string>
+    <string name="menu_refresh_desktop">Refresh Desktop</string>
+    <string name="menu_personalize">Personalize</string>
+    <string name="menu_system_info">System Information</string>
+    <string name="menu_display_settings">Display Settings</string>
+</resources>

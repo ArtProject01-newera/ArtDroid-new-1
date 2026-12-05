@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/art_window_bg"
+    android:orientation="vertical">
+
+    <!-- Top File Toolbar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:background="@color/art_surface_card"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="8dp">
+
+        <ImageButton
+            android:id="@+id/btnFmUp"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Up"
+            android:padding="6dp"
+            android:src="@drawable/ic_back" />
+
+        <TextView
+            android:id="@+id/tvFmPath"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="6dp"
+            android:layout_weight="1"
+            android:ellipsize="start"
+            android:singleLine="true"
+            android:text="Internal Storage"
+            android:textColor="@color/art_text_primary"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/etFmSearch"
+            android:layout_width="130dp"
+            android:layout_height="30dp"
+            android:background="@drawable/bg_search_box"
+            android:hint="Search files"
+            android:paddingHorizontal="10dp"
+            android:singleLine="true"
+            android:textColor="@color/art_text_primary"
+            android:textColorHint="@color/art_text_secondary"
+            android:textSize="11sp" />
+
+        <Button
+            android:id="@+id/btnFmNewFolder"
+            android:layout_width="wrap_content"
+            android:layout_height="30dp"
+            android:layout_marginStart="6dp"
+            android:background="@drawable/bg_button_subtle"
+            android:minWidth="0dp"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="0dp"
+            android:text="+ Folder"
+            android:textAllCaps="false"
+            android:textColor="@color/art_text_primary"
+            android:textSize="11sp" />
+
+        <Button
+            android:id="@+id/btnFmPaste"
+            android:layout_width="wrap_content"
+            android:layout_height="30dp"
+            android:layout_marginStart="4dp"
+            android:background="@drawable/bg_button_primary"
+            android:minWidth="0dp"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="0dp"
+            android:text="Paste"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF"
+            android:textSize="11sp"
+            android:visibility="gone" />
+
+        <ImageButton
+            android:id="@+id/btnFmToggleView"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_marginStart="4dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Toggle Grid/List"
+            android:padding="6dp"
+            android:src="@drawable/ic_grid" />
+    </LinearLayout>
+
+    <!-- Main Split: Sidebar Categories + File Grid/List -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="horizontal">
+
+        <ScrollView
+            android:layout_width="136dp"
+            android:layout_height="match_parent"
+            android:background="@color/art_surface">
+
+            <LinearLayout
+                android:id="@+id/fmSidebar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="6dp">
+
+                <TextView
+                    android:id="@+id/fmCatInternal"
+                    android:layout_width="match_parent"
+                    android:layout_height="34dp"
+                    android:background="?attr/selectableItemBackground"
+                    android:gravity="center_vertical"
+                    android:paddingHorizontal="8dp"
+                    android:text="Internal Storage"
+                    android:textColor="@color/art_text_primary"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/fmCatDownloads"
+                    android:layout_width="match_parent"
+                    android:layout_height="34dp"
+                    android:background="?attr/selectableItemBackground"
+                    android:gravity="center_vertical"
+                    android:paddingHorizontal="8dp"
+                    android:text="Downloads"
+                    android:textColor="@color/art_text_primary"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/fmCatDocuments"
+                    android:layout_width="match_parent"
+                    android:layout_height="34dp"
+                    android:background="?attr/selectableItemBackground"
+                    android:gravity="center_vertical"
+                    android:paddingHorizontal="8dp"
+                    android:text="Documents"
+                    android:textColor="@color/art_text_primary"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/fmCatPictures"
+                    android:layout_width="match_parent"
+                    android:layout_height="34dp"
+                    android:background="?attr/selectableItemBackground"
+                    android:gravity="center_vertical"
+                    android:paddingHorizontal="8dp"
+                    android:text="Pictures"
+                    android:textColor="@color/art_text_primary"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/fmCatMusic"
+                    android:layout_width="match_parent"
+                    android:layout_height="34dp"
+                    android:background="?attr/selectableItemBackground"
+                    android:gravity="center_vertical"
+                    android:paddingHorizontal="8dp"
+                    android:text="Music"
+                    android:textColor="@color/art_text_primary"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/fmCatVideos"
+                    android:layout_width="match_parent"
+                    android:layout_height="34dp"
+                    android:background="?attr/selectableItemBackground"
+                    android:gravity="center_vertical"
+                    android:paddingHorizontal="8dp"
+                    android:text="Videos"
+                    android:textColor="@color/art_text_primary"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/fmCatApks"
+                    android:layout_width="match_parent"
+                    android:layout_height="34dp"
+                    android:background="?attr/selectableItemBackground"
+                    android:gravity="center_vertical"
+                    android:paddingHorizontal="8dp"
+                    android:text="APK Files"
+                    android:textColor="@color/art_text_primary"
+                    android:textSize="12sp" />
+
+                <Button
+                    android:id="@+id/btnFmPickSaf"
+                    android:layout_width="match_parent"
+                    android:layout_height="34dp"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/bg_button_subtle"
+                    android:text="Open SAF Folder"
+                    android:textAllCaps="false"
+                    android:textColor="@color/art_accent"
+                    android:textSize="11sp" />
+            </LinearLayout>
+        </ScrollView>
+
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvFmFiles"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+
+            <TextView
+                android:id="@+id/tvFmEmpty"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:gravity="center"
+                android:padding="20dp"
+                android:text="Folder is empty or storage permission is needed"
+                android:textColor="@color/art_text_secondary"
+                android:textSize="12sp"
+                android:visibility="gone" />
+        </FrameLayout>
+    </LinearLayout>
+</LinearLayout>
